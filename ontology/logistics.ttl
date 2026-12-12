@@ -21,6 +21,15 @@ skos:definition a owl:AnnotationProperty .
 
 skos:scopeNote a owl:AnnotationProperty .
 
+sc:countryCode a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "country code"@en,
+        "código de país"@es ;
+    rdfs:domain sc:OriginCountry ;
+    rdfs:range xsd:string ;
+    skos:definition "ISO 3166-1 alpha-3 code identifying an origin country."@en,
+        "Código ISO 3166-1 alfa-3 que identifica un país de origen."@es .
+
 sc:eventDate a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     rdfs:label "event date"@en,
@@ -86,12 +95,6 @@ sc:LoadingEvent a owl:Class ;
     skos:definition "Operational event recording the physical loading of a crude oil cargo onto a vessel at the load port."@en,
         "Evento operativo que registra la carga física de un cargamento de crudo en un buque en el puerto de carga."@es .
 
-sc:MaritimeChokepoint a owl:Class ;
-    rdfs:label "Maritime Chokepoint"@en,
-        "Punto de Estrangulamiento Marítimo"@es ;
-    skos:definition "Narrow strategic sea passage used by global seaborne crude oil trade routes."@en,
-        "Paso marítimo estrecho y estratégico utilizado por las rutas globales de comercio marítimo de crudo."@es .
-
 sc:NoticeOfReadiness a owl:Class ;
     rdfs:label "Notice of Readiness"@en,
         "Aviso de disponibilidad"@es ;
@@ -99,12 +102,6 @@ sc:NoticeOfReadiness a owl:Class ;
     skos:altLabel "NOR"@en ;
     skos:definition "Formal notification tendered by the vessel upon arrival at port stating readiness to load or discharge cargo."@en,
         "Notificación formal emitida por el buque a su llegada a puerto declarando estar listo para cargar o descargar el cargamento."@es .
-
-sc:OriginCountry a owl:Class ;
-    rdfs:label "Origin Country"@en,
-        "País de Origen"@es ;
-    skos:definition "Country of origin from which crude oil is exported or shipped."@en,
-        "País de origen desde el cual se exporta o embarca el crudo."@es .
 
 sc:PartialExposure a owl:NamedIndividual,
         sc:ChokepointExposureLevel ;
@@ -159,6 +156,24 @@ sc:carriesCargo a owl:ObjectProperty ;
     skos:definition "Links a vessel to a crude oil cargo it carries."@en,
         "Vincula un buque con un cargamento de crudo que transporta."@es .
 
+sc:exposedToChokepoint a owl:ObjectProperty ;
+    rdfs:label "exposed to chokepoint"@en,
+        "expuesto al punto de estrangulamiento"@es ;
+    rdfs:domain sc:OriginCountry ;
+    rdfs:range sc:MaritimeChokepoint ;
+    owl:inverseOf sc:exposesOrigin ;
+    skos:definition "Links an origin country to a maritime chokepoint through which its seaborne crude exports may transit."@en,
+        "Vincula un país de origen con un punto de estrangulamiento marítimo por el que pueden transitar sus exportaciones marítimas de crudo."@es .
+
+sc:exposesOrigin a owl:ObjectProperty ;
+    rdfs:label "exposes origin"@en,
+        "expone origen"@es ;
+    rdfs:domain sc:MaritimeChokepoint ;
+    rdfs:range sc:OriginCountry ;
+    owl:inverseOf sc:exposedToChokepoint ;
+    skos:definition "Links a maritime chokepoint to an origin country whose seaborne crude exports transit through it."@en,
+        "Vincula un punto de estrangulamiento marítimo con un país de origen cuyas exportaciones marítimas de crudo transitan por él."@es .
+
 sc:forCargo a owl:FunctionalProperty,
         owl:ObjectProperty ;
     rdfs:label "for cargo"@en,
@@ -177,6 +192,16 @@ sc:hasCargo a owl:ObjectProperty ;
     owl:inverseOf sc:isCargoOf ;
     skos:definition "Reference to the cargo loaded on the vessel"@en,
         "Referencia a la carga cargada en el buque"@es .
+
+sc:hasChokepointExposureLevel a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has chokepoint exposure level"@en,
+        "tiene nivel de exposición al punto de estrangulamiento"@es ;
+    rdfs:domain sc:OriginCountry ;
+    rdfs:range sc:ChokepointExposureLevel ;
+    owl:inverseOf sc:isChokepointExposureLevelOf ;
+    skos:definition "Links an origin country to its chokepoint exposure classification (exclusive or partial)."@en,
+        "Vincula un país de origen con su clasificación de exposición a un punto de estrangulamiento (exclusiva o parcial)."@es .
 
 sc:hasDischargedQuantity a owl:FunctionalProperty,
         owl:ObjectProperty ;
@@ -228,6 +253,15 @@ sc:hasLogisticsEvent a owl:ObjectProperty ;
     skos:definition "Links a crude oil cargo to an operational logistics event concerning it."@en,
         "Vincula un cargamento de crudo con un evento logístico operativo que le corresponde."@es .
 
+sc:hasOriginCountry a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has origin country"@en,
+        "tiene país de origen"@es ;
+    rdfs:range sc:OriginCountry ;
+    owl:inverseOf sc:isOriginCountryOf ;
+    skos:definition "Links a crude import record, port, or cargo to its crude oil country of origin."@en,
+        "Vincula un registro de importación de crudo, puerto o cargamento con su país de origen del crudo."@es .
+
 sc:isCargoOf a owl:ObjectProperty ;
     rdfs:label "is cargo of"@en,
         "es carga de"@es ;
@@ -236,6 +270,15 @@ sc:isCargoOf a owl:ObjectProperty ;
     owl:inverseOf sc:hasCargo ;
     skos:definition "Links a crude oil cargo to the physical crude oil sales contract under which it is traded."@en,
         "Vincula un cargamento de crudo con el contrato físico de compraventa bajo el cual se comercializa."@es .
+
+sc:isChokepointExposureLevelOf a owl:ObjectProperty ;
+    rdfs:label "is chokepoint exposure level of"@en,
+        "es nivel de exposición al punto de estrangulamiento de"@es ;
+    rdfs:domain sc:ChokepointExposureLevel ;
+    rdfs:range sc:OriginCountry ;
+    owl:inverseOf sc:hasChokepointExposureLevel ;
+    skos:definition "Links a chokepoint exposure level to an origin country classified with that level."@en,
+        "Vincula un nivel de exposición a un punto de estrangulamiento con un país de origen clasificado en dicho nivel."@es .
 
 sc:isDischargePortOf a owl:ObjectProperty ;
     rdfs:label "is discharge port of"@en,
@@ -291,6 +334,14 @@ sc:isNominatedBy a owl:ObjectProperty ;
     skos:definition "Links a vessel to a vessel nomination event designating it for a cargo."@en,
         "Vincula un buque con un evento de nominación de buque que lo designa para un cargamento."@es .
 
+sc:isOriginCountryOf a owl:ObjectProperty ;
+    rdfs:label "is origin country of"@en,
+        "es país de origen de"@es ;
+    rdfs:domain sc:OriginCountry ;
+    owl:inverseOf sc:hasOriginCountry ;
+    skos:definition "Links an origin country to a crude import record, port, or cargo originating from it."@en,
+        "Vincula un país de origen con un registro de importación de crudo, puerto o cargamento originado en él."@es .
+
 sc:nominatesVessel a owl:FunctionalProperty,
         owl:ObjectProperty ;
     rdfs:label "nominates vessel"@en,
@@ -311,11 +362,11 @@ sc:hasDischargePort a owl:FunctionalProperty,
     skos:definition "Links a crude oil cargo to the port where it is discharged."@en,
         "Vincula un cargamento de crudo con el puerto donde se descarga."@es .
 
-sc:ChokepointExposureLevel a owl:Class ;
-    rdfs:label "Chokepoint Exposure Level"@en,
-        "Nivel de Exposición al Punto de Estrangulamiento"@es ;
-    skos:definition "Degree to which a crude oil origin country depends on a maritime chokepoint for seaborne exports (exclusive vs. partial)."@en,
-        "Grado en el que un país de origen de crudo depende de un punto de estrangulamiento marítimo para sus exportaciones por mar (exclusiva frente a parcial)."@es .
+sc:MaritimeChokepoint a owl:Class ;
+    rdfs:label "Maritime Chokepoint"@en,
+        "Punto de Estrangulamiento Marítimo"@es ;
+    skos:definition "Narrow strategic sea passage used by global seaborne crude oil trade routes."@en,
+        "Paso marítimo estrecho y estratégico utilizado por las rutas globales de comercio marítimo de crudo."@es .
 
 sc:VesselNomination a owl:Class ;
     rdfs:label "Vessel Nomination"@en,
@@ -332,6 +383,12 @@ sc:deadweightTonnage a owl:DatatypeProperty,
     rdfs:range xsd:decimal ;
     skos:definition "Maximum weight in metric tonnes that a vessel can safely carry, including cargo, fuel, and crew."@en,
         "Peso máximo en toneladas métricas que un buque puede transportar de forma segura, incluyendo carga, combustible y tripulación."@es .
+
+sc:ChokepointExposureLevel a owl:Class ;
+    rdfs:label "Chokepoint Exposure Level"@en,
+        "Nivel de Exposición al Punto de Estrangulamiento"@es ;
+    skos:definition "Degree to which a crude oil origin country depends on a maritime chokepoint for seaborne exports (exclusive vs. partial)."@en,
+        "Grado en el que un país de origen de crudo depende de un punto de estrangulamiento marítimo para sus exportaciones por mar (exclusiva frente a parcial)."@es .
 
 sc:Laycan a owl:Class ;
     rdfs:label "Laycan"@en,
@@ -352,6 +409,12 @@ sc:LogisticsEvent a owl:Class ;
         "Evento logístico"@es ;
     skos:definition "Operational shipping milestone occurring in the execution of a seaborne crude oil cargo."@en,
         "Hito operativo marítimo que ocurre durante la ejecución de un cargamento de crudo por vía marítima."@es .
+
+sc:OriginCountry a owl:Class ;
+    rdfs:label "Origin Country"@en,
+        "País de Origen"@es ;
+    skos:definition "Country of origin from which crude oil is exported or shipped."@en,
+        "País de origen desde el cual se exporta o embarca el crudo."@es .
 
 sc:Vessel a owl:Class ;
     rdfs:label "Vessel"@en,
