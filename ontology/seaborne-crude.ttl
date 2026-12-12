@@ -30,6 +30,7 @@ skos:definition a owl:AnnotationProperty .
     vann:preferredNamespaceUri "https://w3id.org/seaborne-crude#" ;
     owl:imports <https://w3id.org/seaborne-crude/alignments>,
         <https://w3id.org/seaborne-crude/core-contract>,
+        <https://w3id.org/seaborne-crude/entities>,
         <https://w3id.org/seaborne-crude/incoterms>,
         <https://w3id.org/seaborne-crude/logistics>,
         <https://w3id.org/seaborne-crude/quality> ;
