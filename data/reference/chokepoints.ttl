@@ -1,0 +1,53 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ref: <https://w3id.org/seaborne-crude/reference#> .
+@prefix sc: <https://w3id.org/seaborne-crude#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+ref:country-ARE a sc:OriginCountry ;
+    rdfs:label "United Arab Emirates"@en,
+        "Emiratos Árabes Unidos"@es ;
+    sc:countryCode "ARE" ;
+    sc:exposedToChokepoint ref:strait-of-hormuz ;
+    sc:hasChokepointExposureLevel sc:PartialExposure .
+
+ref:country-BHR a sc:OriginCountry ;
+    rdfs:label "Bahrain"@en,
+        "Baréin"@es ;
+    sc:countryCode "BHR" ;
+    sc:exposedToChokepoint ref:strait-of-hormuz ;
+    sc:hasChokepointExposureLevel sc:ExclusiveExposure .
+
+ref:country-IRQ a sc:OriginCountry ;
+    rdfs:label "Iraq"@en,
+        "Irak"@es ;
+    sc:countryCode "IRQ" ;
+    sc:exposedToChokepoint ref:strait-of-hormuz ;
+    sc:hasChokepointExposureLevel sc:PartialExposure .
+
+ref:country-KWT a sc:OriginCountry ;
+    rdfs:label "Kuwait"@en,
+        "Kuwait"@es ;
+    sc:countryCode "KWT" ;
+    sc:exposedToChokepoint ref:strait-of-hormuz ;
+    sc:hasChokepointExposureLevel sc:ExclusiveExposure .
+
+ref:country-QAT a sc:OriginCountry ;
+    rdfs:label "Qatar"@en,
+        "Catar"@es ;
+    sc:countryCode "QAT" ;
+    sc:exposedToChokepoint ref:strait-of-hormuz ;
+    sc:hasChokepointExposureLevel sc:ExclusiveExposure .
+
+ref:country-SAU a sc:OriginCountry ;
+    rdfs:label "Saudi Arabia"@en,
+        "Arabia Saudita"@es ;
+    sc:countryCode "SAU" ;
+    sc:exposedToChokepoint ref:strait-of-hormuz ;
+    sc:hasChokepointExposureLevel sc:PartialExposure .
+
+ref:strait-of-hormuz a sc:MaritimeChokepoint ;
+    rdfs:label "Strait of Hormuz"@en,
+        "Estrecho de Ormuz"@es ;
+    skos:definition "Strategic maritime chokepoint connecting the Persian Gulf with the Gulf of Oman and the Arabian Sea."@en,
+        "Punto de estrangulamiento marítimo estratégico que conecta el golfo Pérsico con el golfo de Omán y el mar Arábigo."@es .
+
