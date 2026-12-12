@@ -7,6 +7,8 @@ import subprocess
 import pytest
 from rdflib import Graph, Namespace, OWL, RDF, RDFS, URIRef
 
+from scripts.constants import DOMAIN_MODULES
+
 ROOT = Path(__file__).resolve().parent.parent
 ONTOLOGY_DIR = ROOT / "ontology"
 DATA_DIR = ROOT / "data"
@@ -67,7 +69,7 @@ def _materialize(data_files: list[Path], tmp_dir: Path, name: str) -> Graph:
     ]
     assert unsat == [], f"Unsatisfiable sc: classes in {name}: {unsat}"
 
-    for mod in ("core-contract.ttl", "incoterms.ttl", "logistics.ttl", "quality.ttl"):
+    for mod in DOMAIN_MODULES:
         g.parse(ONTOLOGY_DIR / mod, format="turtle")
     return g
 

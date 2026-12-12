@@ -9,18 +9,12 @@ Writes merged.rdf (webapp/CLI input) and oops-request.xml (REST input).
 import argparse
 from pathlib import Path
 
+from constants import DOMAIN_MODULES
+
 from rdflib import Graph, Namespace, OWL, RDF, RDFS, SKOS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TIME = Namespace("http://www.w3.org/2006/time#")
-
-DOMAIN_MODULES = [
-    "seaborne-crude.ttl",
-    "core-contract.ttl",
-    "incoterms.ttl",
-    "logistics.ttl",
-    "quality.ttl",
-]
 
 parser = argparse.ArgumentParser(
     description="Merge active first-party domain ontology modules into RDF/XML for OOPS!."

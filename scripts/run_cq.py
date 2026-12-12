@@ -9,6 +9,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from constants import DOMAIN_MODULES
+
 from rdflib import Graph, OWL, RDF, URIRef
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +38,7 @@ if not INFERRED.exists():
     )
 
 g = Graph().parse(INFERRED, format="turtle")
-for mod in ("core-contract.ttl", "incoterms.ttl", "logistics.ttl", "quality.ttl"):
+for mod in DOMAIN_MODULES:
     g.parse(ROOT / "ontology" / mod, format="turtle")
 
 res = g.query(Path(sys.argv[1]).read_text(encoding="utf-8"))

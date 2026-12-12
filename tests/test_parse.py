@@ -9,6 +9,8 @@ import pytest
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, OWL, RDF, RDFS, SKOS
 
+from scripts.constants import DOMAIN_MODULES as _DOMAIN_MODULES
+
 ROOT = Path(__file__).resolve().parent.parent
 ONTOLOGY_DIR = ROOT / "ontology"
 CATALOG_PATH = ONTOLOGY_DIR / "catalog-v001.xml"
@@ -20,13 +22,7 @@ CC_BY_4_0 = URIRef("https://creativecommons.org/licenses/by/4.0/")
 
 DOMAIN_MODULES = [
     ONTOLOGY_DIR / name
-    for name in (
-        "core-contract.ttl",
-        "incoterms.ttl",
-        "logistics.ttl",
-        "quality.ttl",
-        "seaborne-crude.ttl",
-    )
+    for name in (*_DOMAIN_MODULES, "seaborne-crude.ttl")
 ]
 
 FIRST_PARTY_MODULES = sorted(ONTOLOGY_DIR.glob("*.ttl"))
