@@ -16,12 +16,6 @@ dcterms:title a owl:AnnotationProperty .
 
 skos:definition a owl:AnnotationProperty .
 
-sc:OriginCountry a owl:Class ;
-    rdfs:label "Origin Country"@en,
-        "País de Origen"@es ;
-    skos:definition "Country that exports the good."@en,
-        "País que exporta un bien."@es .
-
 sc:entityStatus a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     rdfs:label "entity status"@en,
@@ -30,14 +24,6 @@ sc:entityStatus a owl:DatatypeProperty,
     rdfs:range xsd:string ;
     skos:definition "Operational status of a legal entity in GLEIF L1 (e.g., ACTIVE)."@en,
         "Estado operativo de una entidad legal en GLEIF L1 (por ejemplo, ACTIVE)."@es .
-
-sc:hasExposureLevel a owl:ObjectProperty ;
-    rdfs:label "has exposure level"@en,
-        "tiene nivel de exposición"@es ;
-    rdfs:domain sc:MaritimeChokepoint ;
-    rdfs:range sc:ChokepointExposureLevel ;
-    skos:definition "Links a maritime chokepoint to its exposure level."@en,
-        "Vincula un punto de estrangulamiento marítimo a su nivel de exposición."@es .
 
 sc:importAPIGravity a owl:DatatypeProperty,
         owl:FunctionalProperty ;
@@ -128,18 +114,6 @@ sc:reportPeriod a owl:DatatypeProperty,
         "Ontología de Comercio Marítimo de Crudo: Módulo de Entidades"@es ;
     owl:versionIRI <https://w3id.org/seaborne-crude/entities/0.1.0> ;
     owl:versionInfo "0.1.0" .
-
-sc:ChokepointExposureLevel a owl:Class ;
-    rdfs:label "Chokepoint Exposure Level"@en,
-        "Nivel de exposición al punto de estrangulamiento"@es ;
-    skos:definition "Exposure level of a state to a specific maritime chokepoint."@en,
-        "Nivel de exposición de un estado a un punto de estrangulamiento marítimo."@es .
-
-sc:MaritimeChokepoint a owl:Class ;
-    rdfs:label "Maritime Chokepoint"@en,
-        "Punto de estrangulamiento marítimo"@es ;
-    skos:definition "Geostrategical maritime chokepoint normally controlled by a single or few countries that can become a choke taret by governments or military."@en,
-        "Punto de estrangulamiento marítimo normalmente controlado por uno o varios estados que puede convertirse en objetivo de estrangulamiento por parte de gobiernos o fuerzas militares."@es .
 
 sc:hasDirectParent a owl:FunctionalProperty,
         owl:ObjectProperty ;

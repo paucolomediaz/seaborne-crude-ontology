@@ -72,12 +72,25 @@ sc:Aframax a owl:Class ;
     skos:definition "Cargo vessel of medium size designed to transport 80,000-120,000 DWT"@en,
         "Buque de carga de tamaño mediano diseñado para transportar entre 80,000 y 120,000 toneladas de peso muerto"@es .
 
+sc:ExclusiveExposure a owl:NamedIndividual,
+        sc:ChokepointExposureLevel ;
+    rdfs:label "Exclusive Exposure"@en,
+        "Exposición Exclusiva"@es ;
+    skos:definition "Exposure level indicating that the origin country's seaborne crude exports transit the chokepoint exclusively, with no major bypass pipeline."@en,
+        "Nivel de exposición que indica que las exportaciones marítimas de crudo del país de origen atraviesan exclusivamente el punto de estrangulamiento, sin oleoductos alternativos relevantes."@es .
+
 sc:LoadingEvent a owl:Class ;
     rdfs:label "Loading Event"@en,
         "Evento de Carga"@es ;
     rdfs:subClassOf sc:LogisticsEvent ;
     skos:definition "Operational event recording the physical loading of a crude oil cargo onto a vessel at the load port."@en,
         "Evento operativo que registra la carga física de un cargamento de crudo en un buque en el puerto de carga."@es .
+
+sc:MaritimeChokepoint a owl:Class ;
+    rdfs:label "Maritime Chokepoint"@en,
+        "Punto de Estrangulamiento Marítimo"@es ;
+    skos:definition "Narrow strategic sea passage used by global seaborne crude oil trade routes."@en,
+        "Paso marítimo estrecho y estratégico utilizado por las rutas globales de comercio marítimo de crudo."@es .
 
 sc:NoticeOfReadiness a owl:Class ;
     rdfs:label "Notice of Readiness"@en,
@@ -86,6 +99,19 @@ sc:NoticeOfReadiness a owl:Class ;
     skos:altLabel "NOR"@en ;
     skos:definition "Formal notification tendered by the vessel upon arrival at port stating readiness to load or discharge cargo."@en,
         "Notificación formal emitida por el buque a su llegada a puerto declarando estar listo para cargar o descargar el cargamento."@es .
+
+sc:OriginCountry a owl:Class ;
+    rdfs:label "Origin Country"@en,
+        "País de Origen"@es ;
+    skos:definition "Country of origin from which crude oil is exported or shipped."@en,
+        "País de origen desde el cual se exporta o embarca el crudo."@es .
+
+sc:PartialExposure a owl:NamedIndividual,
+        sc:ChokepointExposureLevel ;
+    rdfs:label "Partial Exposure"@en,
+        "Exposición Parcial"@es ;
+    skos:definition "Exposure level indicating that the origin country has alternative export corridors or bypass pipelines in addition to the chokepoint."@en,
+        "Nivel de exposición que indica que el país de origen cuenta con corredores de exportación alternativos u oleoductos de derivación además del punto de estrangulamiento."@es .
 
 sc:Suezmax a owl:Class ;
     rdfs:label "Suezmax"@en,
@@ -285,6 +311,12 @@ sc:hasDischargePort a owl:FunctionalProperty,
     skos:definition "Links a crude oil cargo to the port where it is discharged."@en,
         "Vincula un cargamento de crudo con el puerto donde se descarga."@es .
 
+sc:ChokepointExposureLevel a owl:Class ;
+    rdfs:label "Chokepoint Exposure Level"@en,
+        "Nivel de Exposición al Punto de Estrangulamiento"@es ;
+    skos:definition "Degree to which a crude oil origin country depends on a maritime chokepoint for seaborne exports (exclusive vs. partial)."@en,
+        "Grado en el que un país de origen de crudo depende de un punto de estrangulamiento marítimo para sus exportaciones por mar (exclusiva frente a parcial)."@es .
+
 sc:VesselNomination a owl:Class ;
     rdfs:label "Vessel Nomination"@en,
         "Nominación de Buque"@es ;
@@ -342,5 +374,8 @@ sc:Cargo a owl:Class ;
     owl:members ( sc:VesselNomination sc:NoticeOfReadiness sc:LoadingEvent ) .
 
 [] a owl:AllDisjointClasses ;
-    owl:members ( sc:Vessel sc:Cargo sc:Port sc:Laycan sc:LogisticsEvent sc:PhysicalCrudeContract sc:ContractDocument sc:Party sc:CargoQuantity sc:QuantityUnit ) .
+    owl:members ( sc:Vessel sc:Cargo sc:Port sc:Laycan sc:LogisticsEvent sc:PhysicalCrudeContract sc:ContractDocument sc:Party sc:CargoQuantity sc:QuantityUnit sc:OriginCountry sc:MaritimeChokepoint sc:ChokepointExposureLevel ) .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( sc:ExclusiveExposure sc:PartialExposure ) .
 

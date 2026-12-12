@@ -37,5 +37,5 @@ skos:definition a owl:AnnotationProperty .
     owl:versionInfo "0.1.0" .
 
 [] a owl:AllDisjointClasses ;
-    owl:members ( sc:PhysicalCrudeContract sc:ContractDocument sc:Party sc:CargoQuantity sc:QuantityUnit sc:IncotermRule sc:IncotermEdition sc:ContractualRole sc:RiskTransferPoint sc:Vessel sc:Cargo sc:Port sc:Laycan sc:LogisticsEvent sc:QualitySpecification ) .
+    owl:members ( sc:PhysicalCrudeContract sc:ContractDocument sc:Party sc:CargoQuantity sc:QuantityUnit sc:IncotermRule sc:IncotermEdition sc:ContractualRole sc:RiskTransferPoint sc:Vessel sc:Cargo sc:Port sc:Laycan sc:LogisticsEvent sc:QualitySpecification sc:OriginCountry sc:MaritimeChokepoint sc:ChokepointExposureLevel ) .
 
