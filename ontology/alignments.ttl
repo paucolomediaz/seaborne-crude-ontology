@@ -4,7 +4,9 @@
 @prefix fibo-der-cm-ctr: <https://spec.edmcouncil.org/fibo/ontology/DER/DerivativesContracts/CommoditiesContracts/> .
 @prefix fibo-fbc-fi-fi: <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/> .
 @prefix fibo-fnd-agr-ctr: <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/> .
+@prefix gleif-base: <https://www.gleif.org/ontology/Base/> .
 @prefix gleif-l1: <https://www.gleif.org/ontology/L1/> .
+@prefix gleif-l2: <https://www.gleif.org/ontology/L2/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix pmd-log: <https://w3id.org/pmd/log/> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
@@ -132,21 +134,21 @@ pmd-log:LOG_1000041 a owl:Class ;
     rdfs:label "piece of transport equipment (PMDCo Logistics)"@en ;
     rdfs:comment "Verified PMDCo Logistics class for equipment holding and transporting material entities; aligned via skos:closeMatch to avoid BFO coupling."@en .
 
-pmd-log:LOG_1000051 a owl:Class ;
-    rdfs:label "shipment (PMDCo Logistics)"@en ;
-    rdfs:comment "Verified PMDCo Logistics class for a collection of material entities delivered together; aligned via skos:closeMatch to avoid BFO coupling."@en .
+pmd-log:LOG_1000120 a owl:Class .
 
-pmd-log:LOG_1000090 a owl:Class ;
-    rdfs:label "supply chain node (PMDCo Logistics)"@en ;
-    rdfs:comment "Verified PMDCo Logistics class for a geospatial site of a supply chain process; aligned via skos:closeMatch to avoid BFO coupling."@en .
+gleif-base:hasEntityStatus a owl:ObjectProperty .
 
-pmd-log:LOG_1000120 a owl:Class ;
-    rdfs:label "logistics process (PMDCo Logistics)"@en ;
-    rdfs:comment "Verified PMDCo Logistics class for a business process involving transport, preparation, storage, or receiving; aligned via skos:closeMatch to avoid BFO coupling."@en .
+gleif-base:hasLegalJurisdiction a owl:ObjectProperty .
 
-cmns-doc:Notice a owl:Class ;
-    rdfs:label "Notice (OMG Commons)"@en ;
-    rdfs:comment "Verified OMG Commons Documents class for formal announcements or intimations; aligned via skos:closeMatch to avoid mixing events and documents."@en .
+gleif-l1:LEI a owl:DatatypeProperty .
+
+gleif-l1:LegalEntity a owl:Class .
+
+gleif-l1:hasLegalName a owl:DatatypeProperty .
+
+gleif-l2:DirectConsolidation a owl:Class .
+
+gleif-l2:UltimateConsolidation a owl:Class .
 
 cmns-pts:Party a owl:Class ;
     rdfs:label "Party (OMG Commons)"@en ;
