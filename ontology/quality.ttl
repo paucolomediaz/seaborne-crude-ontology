@@ -24,14 +24,6 @@ sc:GuaranteedSpecification a owl:Class ;
     skos:definition "Binding quality limits that the delivered or loaded cargo must meet."@en,
         "Límites de calidad vinculantes que la carga embarcada o entregada debe cumplir."@es .
 
-sc:hasQualitySpecification a owl:ObjectProperty ;
-    rdfs:label "has quality specification"@en,
-        "tiene especificación de calidad"@es ;
-    rdfs:domain sc:PhysicalCrudeContract ;
-    rdfs:range sc:QualitySpecification ;
-    skos:definition "Links a contract to one of its guaranteed or typical quality specifications."@en,
-        "Vincula un contrato con una de sus especificaciones de calidad garantizadas o típicas."@es .
-
 sc:maxAPIGravity a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     rdfs:label "Maximum API Gravity"@en,
@@ -158,6 +150,24 @@ sc:TypicalSpecification a owl:Class ;
     rdfs:subClassOf sc:QualitySpecification ;
     skos:definition "Informational quality values expected from the crude grade, without binding liability."@en,
         "Valores informativos esperados del tipo de crudo, sin responsabilidad vinculante."@es .
+
+sc:hasQualitySpecification a owl:ObjectProperty ;
+    rdfs:label "has quality specification"@en,
+        "tiene especificación de calidad"@es ;
+    rdfs:domain sc:PhysicalCrudeContract ;
+    rdfs:range sc:QualitySpecification ;
+    owl:inverseOf sc:isQualitySpecificationOf ;
+    skos:definition "Links a contract to one of its guaranteed or typical quality specifications."@en,
+        "Vincula un contrato con una de sus especificaciones de calidad garantizadas o típicas."@es .
+
+sc:isQualitySpecificationOf a owl:ObjectProperty ;
+    rdfs:label "is quality specification of"@en,
+        "es especificación de calidad de"@es ;
+    rdfs:domain sc:QualitySpecification ;
+    rdfs:range sc:PhysicalCrudeContract ;
+    owl:inverseOf sc:hasQualitySpecification ;
+    skos:definition "Links a guaranteed or typical quality specification to the physical crude oil contract it applies to."@en,
+        "Vincula una especificación de calidad garantizada o típica con el contrato físico de compraventa de crudo al que aplica."@es .
 
 sc:measuredSulfurContent a owl:DatatypeProperty,
         owl:FunctionalProperty ;

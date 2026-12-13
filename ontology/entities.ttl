@@ -1,6 +1,10 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://w3id.org/seaborne-crude#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 dcterms:creator a owl:AnnotationProperty .
 
@@ -12,6 +16,95 @@ dcterms:title a owl:AnnotationProperty .
 
 skos:definition a owl:AnnotationProperty .
 
+sc:entityStatus a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "entity status"@en,
+        "estado de la entidad"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range xsd:string ;
+    skos:definition "Operational status of a legal entity in GLEIF L1 (e.g., ACTIVE)."@en,
+        "Estado operativo de una entidad legal en GLEIF L1 (por ejemplo, ACTIVE)."@es .
+
+sc:importAPIGravity a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "import API gravity"@en,
+        "gravedad API de importación"@es ;
+    rdfs:domain sc:CrudeImportMonthlyRecord ;
+    rdfs:range xsd:decimal ;
+    skos:definition "API gravity reported for an EIA-814 crude import monthly record."@en,
+        "Gravedad API reportada para un registro mensual de importación de crudo EIA-814."@es .
+
+sc:importLineNumber a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "import line number"@en,
+        "número de línea de importación"@es ;
+    rdfs:domain sc:CrudeImportMonthlyRecord ;
+    rdfs:range xsd:integer ;
+    skos:definition "Line number assigned by the importer of record in the EIA-814 monthly report."@en,
+        "Número de línea asignado por el importador registrado en el reporte mensual EIA-814."@es .
+
+sc:importSulfurContent a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "import sulfur content"@en,
+        "contenido de azufre de importación"@es ;
+    rdfs:domain sc:CrudeImportMonthlyRecord ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Sulfur weight percentage reported for an EIA-814 crude import monthly record."@en,
+        "Porcentaje en peso de azufre reportado para un registro mensual de importación de crudo EIA-814."@es .
+
+sc:jurisdiction a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "jurisdiction"@en,
+        "jurisdicción"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range xsd:string ;
+    skos:definition "ISO 3166 legal jurisdiction code of a legal entity in GLEIF L1."@en,
+        "Código de jurisdicción legal ISO 3166 de una entidad legal en GLEIF L1."@es .
+
+sc:knownAlias a owl:DatatypeProperty ;
+    rdfs:label "known alias"@en,
+        "alias conocido"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range xsd:string ;
+    skos:definition "Alternative or raw company name string mapped to this legal entity from an external source such as EIA-814 or a deal recap."@en,
+        "Nombre alternativo o cadena sin normalizar de empresa asignada a esta entidad legal desde una fuente externa como EIA-814 o un deal recap."@es .
+
+sc:legalName a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "legal name"@en,
+        "nombre legal"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range xsd:string ;
+    skos:definition "Official registered legal name of a legal entity in GLEIF L1."@en,
+        "Nombre legal oficial registrado de una entidad legal en GLEIF L1."@es .
+
+sc:leiCode a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "LEI code"@en,
+        "código LEI"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range xsd:string ;
+    skos:definition "20-character ISO 17442 Legal Entity Identifier assigned by GLEIF L1."@en,
+        "Identificador de Entidad Legal ISO 17442 de 20 caracteres asignado por GLEIF L1."@es .
+
+sc:processingCompanyName a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "processing company name"@en,
+        "nombre de la empresa procesadora"@es ;
+    rdfs:domain sc:CrudeImportMonthlyRecord ;
+    rdfs:range xsd:string ;
+    skos:definition "Name of the processing company (PCOMP_RNAM) reported on an EIA-814 crude import record."@en,
+        "Nombre de la empresa procesadora (PCOMP_RNAM) reportado en un registro de importación de crudo EIA-814."@es .
+
+sc:reportPeriod a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "report period"@en,
+        "período de reporte"@es ;
+    rdfs:domain sc:CrudeImportMonthlyRecord ;
+    rdfs:range xsd:date ;
+    skos:definition "Monthly reporting period end date of an EIA-814 import record."@en,
+        "Fecha de cierre del período mensual de reporte de un registro de importación EIA-814."@es .
+
 <https://w3id.org/seaborne-crude/entities> a owl:Ontology ;
     dcterms:creator "Pau Colomé Diaz" ;
     dcterms:description "Module covering legal entity identification and parent-subsidiary corporate group aggregation using GLEIF L1/L2."@en,
@@ -21,4 +114,164 @@ skos:definition a owl:AnnotationProperty .
         "Ontología de Comercio Marítimo de Crudo: Módulo de Entidades"@es ;
     owl:versionIRI <https://w3id.org/seaborne-crude/entities/0.1.0> ;
     owl:versionInfo "0.1.0" .
+
+sc:hasDirectParent a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has direct parent"@en,
+        "tiene matriz directa"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range sc:LegalEntity ;
+    rdfs:subPropertyOf sc:hasAncestorEntity ;
+    owl:inverseOf sc:isDirectParentOf ;
+    skos:definition "Links a legal entity to its direct accounting-consolidating parent entity in GLEIF L2."@en,
+        "Vincula una entidad legal con su entidad matriz de consolidación contable directa en GLEIF L2."@es .
+
+sc:hasEntryPort a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has entry port"@en,
+        "tiene puerto de entrada"@es ;
+    rdfs:domain sc:CrudeImportMonthlyRecord ;
+    rdfs:range sc:Port ;
+    owl:inverseOf sc:isEntryPortOf ;
+    skos:definition "Links a crude import monthly record to the U.S. port of entry reported in EIA-814."@en,
+        "Vincula un registro mensual de importación de crudo con el puerto de entrada estadounidense reportado en EIA-814."@es .
+
+sc:hasGroupMember a owl:ObjectProperty ;
+    rdfs:label "has group member"@en,
+        "tiene miembro del grupo"@es ;
+    rdfs:domain sc:CorporateGroup ;
+    rdfs:range sc:LegalEntity ;
+    owl:inverseOf sc:belongsToCorporateGroup ;
+    skos:definition "Links a corporate group to a legal entity that belongs to it under consolidating ownership."@en,
+        "Vincula un grupo corporativo con una entidad legal que pertenece a él bajo propiedad consolidadora."@es .
+
+sc:hasImportedQuantity a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has imported quantity"@en,
+        "tiene cantidad importada"@es ;
+    rdfs:domain sc:CrudeImportMonthlyRecord ;
+    rdfs:range sc:CargoQuantity ;
+    owl:inverseOf sc:isImportedQuantityOf ;
+    skos:definition "Links a crude import monthly record to its reported imported volume or mass quantity."@en,
+        "Vincula un registro mensual de importación de crudo con su cantidad importada reportada en volumen o masa."@es .
+
+sc:hasUltimateParent a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has ultimate parent"@en,
+        "tiene matriz última"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range sc:LegalEntity ;
+    rdfs:subPropertyOf sc:hasAncestorEntity ;
+    owl:inverseOf sc:isUltimateParentOf ;
+    skos:definition "Links a legal entity to its ultimate accounting-consolidating parent entity in GLEIF L2."@en,
+        "Vincula una entidad legal con su entidad matriz de consolidación contable última en GLEIF L2."@es .
+
+sc:importedBy a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "imported by"@en,
+        "importado por"@es ;
+    rdfs:domain sc:CrudeImportMonthlyRecord ;
+    rdfs:range sc:LegalEntity ;
+    owl:inverseOf sc:imports ;
+    skos:definition "Links a crude import monthly record to the legal entity that reported the import."@en,
+        "Vincula un registro mensual de importación de crudo con la entidad legal que reportó la importación."@es .
+
+sc:imports a owl:ObjectProperty ;
+    rdfs:label "imports"@en,
+        "importa"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range sc:CrudeImportMonthlyRecord ;
+    owl:inverseOf sc:importedBy ;
+    skos:definition "Links a legal entity to a crude import monthly record that it reported."@en,
+        "Vincula una entidad legal con un registro mensual de importación de crudo que reportó."@es .
+
+sc:isDirectParentOf a owl:ObjectProperty ;
+    rdfs:label "is direct parent of"@en,
+        "es matriz directa de"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range sc:LegalEntity ;
+    rdfs:subPropertyOf sc:hasDescendantEntity ;
+    owl:inverseOf sc:hasDirectParent ;
+    skos:definition "Links a legal entity to a subsidiary that it directly consolidates in GLEIF L2."@en,
+        "Vincula una entidad legal con una subsidiaria que consolida directamente en GLEIF L2."@es .
+
+sc:isEntryPortOf a owl:ObjectProperty ;
+    rdfs:label "is entry port of"@en,
+        "es puerto de entrada de"@es ;
+    rdfs:domain sc:Port ;
+    rdfs:range sc:CrudeImportMonthlyRecord ;
+    owl:inverseOf sc:hasEntryPort ;
+    skos:definition "Links a port to a crude import monthly record entering through it."@en,
+        "Vincula un puerto con un registro mensual de importación de crudo que ingresa por él."@es .
+
+sc:isImportedQuantityOf a owl:ObjectProperty ;
+    rdfs:label "is imported quantity of"@en,
+        "es cantidad importada de"@es ;
+    rdfs:domain sc:CargoQuantity ;
+    rdfs:range sc:CrudeImportMonthlyRecord ;
+    owl:inverseOf sc:hasImportedQuantity ;
+    skos:definition "Links a cargo quantity to the crude import monthly record reporting it."@en,
+        "Vincula una cantidad de cargamento con el registro mensual de importación de crudo que la reporta."@es .
+
+sc:isUltimateParentOf a owl:ObjectProperty ;
+    rdfs:label "is ultimate parent of"@en,
+        "es matriz última de"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range sc:LegalEntity ;
+    rdfs:subPropertyOf sc:hasDescendantEntity ;
+    owl:inverseOf sc:hasUltimateParent ;
+    skos:definition "Links an ultimate consolidating parent entity to a legal entity consolidated beneath it in GLEIF L2."@en,
+        "Vincula una entidad matriz consolidadora última con una entidad legal consolidada bajo ella en GLEIF L2."@es .
+
+sc:belongsToCorporateGroup a owl:ObjectProperty ;
+    rdfs:label "belongs to corporate group"@en,
+        "pertenece al grupo corporativo"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range sc:CorporateGroup ;
+    owl:inverseOf sc:hasGroupMember ;
+    owl:propertyChainAxiom ( sc:hasAncestorEntity sc:belongsToCorporateGroup ) ;
+    skos:definition "Links a legal entity to the corporate group that consolidates it; propagated transitively along ancestor entities."@en,
+        "Vincula una entidad legal con el grupo corporativo que la consolida; se propaga transitivamente a través de las entidades ancestro."@es .
+
+sc:CorporateGroup a owl:Class ;
+    rdfs:label "Corporate Group"@en,
+        "Grupo Corporativo"@es ;
+    skos:definition "Aggregation or group of legal entities that operate under a bigger corporate group or parent company."@en,
+        "Agregación o grupo de entidades legales que operan bajo un grupo corporativo más grande o empresa matriz."@es .
+
+sc:hasDescendantEntity a owl:ObjectProperty,
+        owl:TransitiveProperty ;
+    rdfs:label "has descendant entity"@en,
+        "tiene entidad descendiente"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range sc:LegalEntity ;
+    owl:inverseOf sc:hasAncestorEntity ;
+    skos:definition "Transitive relation linking a legal entity to any direct or indirect consolidated subsidiary entity."@en,
+        "Relación transitiva que vincula una entidad legal con cualquier entidad subsidiaria consolidada directa o indirecta."@es .
+
+sc:hasAncestorEntity a owl:ObjectProperty,
+        owl:TransitiveProperty ;
+    rdfs:label "has ancestor entity"@en,
+        "tiene entidad ancestro"@es ;
+    rdfs:domain sc:LegalEntity ;
+    rdfs:range sc:LegalEntity ;
+    owl:inverseOf sc:hasDescendantEntity ;
+    skos:definition "Transitive relation linking a legal entity to any direct, indirect, or ultimate consolidating parent entity."@en,
+        "Relación transitiva que vincula una entidad legal con cualquier entidad matriz consolidadora directa, indirecta o última."@es .
+
+sc:CrudeImportMonthlyRecord a owl:Class ;
+    rdfs:label "Crude Import Monthly Record"@en,
+        "Registro Mensual de Importación de Crudo"@es ;
+    skos:definition "EIA-814 monthly crude oil import record reported by the U.S. Energy Information Administration."@en,
+        "Registro mensual EIA-814 de importaciones de crudo reportado por la Administración de Información Energética de EE. UU. (EIA)."@es .
+
+sc:LegalEntity a owl:Class ;
+    rdfs:label "Legal entity"@en,
+        "Entidad legal"@es ;
+    rdfs:subClassOf sc:Party ;
+    skos:definition "Organization or juridic person that constitutes a legal entity."@en,
+        "Organización o persona jurídica que constituye una entidad legal."@es .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( sc:LegalEntity sc:CorporateGroup sc:CrudeImportMonthlyRecord ) .
 

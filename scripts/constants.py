@@ -1,0 +1,25 @@
+# MIT License — Copyright (c) 2026 Pau Colomé
+"""Shared repository paths, IRIs, and ontology module constants."""
+
+from pathlib import Path
+from typing import Final
+
+from rdflib import Namespace
+
+REPO_ROOT: Final[Path] = Path(__file__).resolve().parent.parent
+ONTOLOGY_DIR: Final[Path] = REPO_ROOT / "ontology"
+CATALOG_PATH: Final[Path] = ONTOLOGY_DIR / "catalog-v001.xml"
+SHAPES_DIR: Final[Path] = REPO_ROOT / "shapes"
+FIXTURES_DIR: Final[Path] = REPO_ROOT / "data" / "fixtures"
+ROBOT_BIN: Final[Path] = REPO_ROOT / "tools" / "robot"
+
+BASE_IRI: Final[str] = "https://w3id.org/seaborne-crude"
+SC: Final[Namespace] = Namespace(f"{BASE_IRI}#")
+
+DOMAIN_MODULES: Final[tuple[str, ...]] = (
+    "core-contract.ttl",
+    "incoterms.ttl",
+    "logistics.ttl",
+    "quality.ttl",
+    "entities.ttl",
+)

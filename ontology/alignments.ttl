@@ -4,6 +4,9 @@
 @prefix fibo-der-cm-ctr: <https://spec.edmcouncil.org/fibo/ontology/DER/DerivativesContracts/CommoditiesContracts/> .
 @prefix fibo-fbc-fi-fi: <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/> .
 @prefix fibo-fnd-agr-ctr: <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/> .
+@prefix gleif-base: <https://www.gleif.org/ontology/Base/> .
+@prefix gleif-l1: <https://www.gleif.org/ontology/L1/> .
+@prefix gleif-l2: <https://www.gleif.org/ontology/L2/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix pmd-log: <https://w3id.org/pmd/log/> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
@@ -39,6 +42,8 @@ sc:GuaranteedSpecification rdfs:subClassOf fibo-fnd-agr-ctr:ContractualCommitmen
 
 sc:IncotermRule rdfs:subClassOf fibo-fbc-fi-fi:StandardizedTerms .
 
+sc:LegalEntity skos:closeMatch gleif-l1:LegalEntity .
+
 sc:LogisticsEvent skos:closeMatch pmd-log:LOG_1000120 .
 
 sc:MetricTonne skos:exactMatch unit:TON_Metric .
@@ -62,90 +67,78 @@ sc:TypicalSpecification rdfs:subClassOf fibo-fnd-agr-ctr:NonBindingTerm .
 
 sc:Vessel skos:closeMatch pmd-log:LOG_1000041 .
 
+sc:entityStatus skos:closeMatch gleif-base:hasEntityStatus .
+
+sc:hasDirectParent rdfs:seeAlso gleif-l2:DirectConsolidation .
+
+sc:hasUltimateParent rdfs:seeAlso gleif-l2:UltimateConsolidation .
+
+sc:jurisdiction skos:closeMatch gleif-base:hasLegalJurisdiction .
+
+sc:legalName skos:closeMatch gleif-l1:hasLegalName .
+
+sc:leiCode skos:exactMatch gleif-l1:LEI .
+
 <https://w3id.org/seaborne-crude/alignments> a owl:Ontology ;
     dcterms:creator "Pau Colomé Diaz" ;
-    dcterms:description "Bridge module aligning the seaborne-crude domain ontology with external vocabularies (QUDT, FIBO, PMDCo Logistics, and deferred GLEIF)."@en,
-        "Módulo puente que alinea la ontología de comercio marítimo de crudo con vocabularios externos (QUDT, FIBO, PMDCo Logistics y GLEIF diferido)."@es ;
+    dcterms:description "Bridge module aligning the seaborne-crude domain ontology with external vocabularies (QUDT, FIBO, PMDCo Logistics, OMG Commons, and GLEIF Base/L1/L2)."@en,
+        "Módulo puente que alinea la ontología de comercio marítimo de crudo con vocabularios externos (QUDT, FIBO, PMDCo Logistics, OMG Commons y GLEIF Base/L1/L2)."@es ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:title "Seaborne-Traded Crude Oil Ontology: External Alignments Module"@en,
         "Ontología de Comercio Marítimo de Crudo: Módulo de Alineamientos Externos"@es ;
-    rdfs:comment "Lightweight soft IRI alignments without owl:imports. GLEIF L1/L2 alignment is deferred to Iteration 2 (PEC4) in entities.ttl."@en ;
+    rdfs:comment "Lightweight soft IRI alignments without owl:imports, including verified GLEIF Base/L1/L2 alignments via SKOS match and rdfs:seeAlso annotations to preserve OWL 2 DL compatibility."@en ;
     owl:versionIRI <https://w3id.org/seaborne-crude/alignments/0.1.0> ;
     owl:versionInfo "0.1.0" .
 
-qudt:QuantityValue a owl:Class ;
-    rdfs:label "Quantity Value (QUDT)"@en ;
-    rdfs:comment "Verified QUDT class for numeric quantity-unit pairs."@en .
+qudt:QuantityValue a owl:Class .
 
-qudt:Unit a owl:Class ;
-    rdfs:label "Unit (QUDT)"@en ;
-    rdfs:comment "Verified QUDT base class for measurement units."@en .
+qudt:Unit a owl:Class .
 
-unit:BBL a owl:NamedIndividual ;
-    rdfs:label "Barrel (QUDT)"@en ;
-    rdfs:comment "Verified QUDT unit IRI for oil/volume barrel."@en .
+unit:BBL a owl:NamedIndividual .
 
-unit:TON_Metric a owl:NamedIndividual ;
-    rdfs:label "Metric Ton (QUDT)"@en ;
-    rdfs:comment "Verified QUDT unit IRI for metric tonne (1,000 kg; qudt:exactMatch unit:TONNE in QUDT)."@en .
+unit:TON_Metric a owl:NamedIndividual .
 
-fibo-der-cm-ctr:CommoditySpotContract a owl:Class ;
-    rdfs:label "Commodity Spot Contract (FIBO)"@en ;
-    rdfs:comment "Verified FIBO DER class; aligned via skos:closeMatch only to avoid importing financial-instrument axioms."@en .
+fibo-der-cm-ctr:CommoditySpotContract a owl:Class .
 
-fibo-fbc-fi-fi:StandardizedTerms a owl:Class ;
-    rdfs:label "Standardized Terms (FIBO)"@en ;
-    rdfs:comment "Verified FIBO FBC class for standardized contract terms published by an organization and incorporated by reference."@en .
+fibo-fbc-fi-fi:StandardizedTerms a owl:Class .
 
-fibo-fnd-agr-ctr:BilateralContract a owl:Class ;
-    rdfs:label "Bilateral Contract (FIBO)"@en ;
-    rdfs:comment "Verified FIBO FND class for two-party written contracts."@en .
+fibo-fnd-agr-ctr:BilateralContract a owl:Class .
 
-fibo-fnd-agr-ctr:ContractDocument a owl:Class ;
-    rdfs:label "Contract Document (FIBO)"@en ;
-    rdfs:comment "Verified FIBO FND class for legal documents recording formal contract terms."@en .
+fibo-fnd-agr-ctr:ContractDocument a owl:Class .
 
-fibo-fnd-agr-ctr:ContractualCommitment a owl:Class ;
-    rdfs:label "Contractual Commitment (FIBO)"@en ;
-    rdfs:comment "Verified FIBO FND class for a binding provision specifying something the contracting parties agree to fulfill."@en .
+fibo-fnd-agr-ctr:ContractualCommitment a owl:Class .
 
-fibo-fnd-agr-ctr:ContractualElement a owl:Class ;
-    rdfs:label "Contractual Element (FIBO)"@en ;
-    rdfs:comment "Verified FIBO FND class for an arrangement, provision, requirement, rule, specification, or standard forming part of an agreement."@en .
+fibo-fnd-agr-ctr:ContractualElement a owl:Class .
 
-fibo-fnd-agr-ctr:NonBindingTerm a owl:Class ;
-    rdfs:label "Non-Binding Term (FIBO)"@en ;
-    rdfs:comment "Verified FIBO FND class for a contractual element that is not legally binding on any party."@en .
+fibo-fnd-agr-ctr:NonBindingTerm a owl:Class .
 
-fibo-fnd-agr-ctr:WrittenContract a owl:Class ;
-    rdfs:label "Written Contract (FIBO)"@en ;
-    rdfs:comment "Verified FIBO FND class for formal contracts written and signed by the parties."@en .
+fibo-fnd-agr-ctr:WrittenContract a owl:Class .
 
-pmd-log:LOG_1000025 a owl:Class ;
-    rdfs:label "cargo (PMDCo Logistics)"@en ;
-    rdfs:comment "Verified PMDCo Logistics class for a material entity transported using transport equipment by a carrier; aligned via skos:closeMatch to avoid BFO coupling."@en .
+pmd-log:LOG_1000025 a owl:Class .
 
-pmd-log:LOG_1000041 a owl:Class ;
-    rdfs:label "piece of transport equipment (PMDCo Logistics)"@en ;
-    rdfs:comment "Verified PMDCo Logistics class for equipment holding and transporting material entities; aligned via skos:closeMatch to avoid BFO coupling."@en .
+pmd-log:LOG_1000041 a owl:Class .
 
-pmd-log:LOG_1000051 a owl:Class ;
-    rdfs:label "shipment (PMDCo Logistics)"@en ;
-    rdfs:comment "Verified PMDCo Logistics class for a collection of material entities delivered together; aligned via skos:closeMatch to avoid BFO coupling."@en .
+pmd-log:LOG_1000051 a owl:Class .
 
-pmd-log:LOG_1000090 a owl:Class ;
-    rdfs:label "supply chain node (PMDCo Logistics)"@en ;
-    rdfs:comment "Verified PMDCo Logistics class for a geospatial site of a supply chain process; aligned via skos:closeMatch to avoid BFO coupling."@en .
+pmd-log:LOG_1000090 a owl:Class .
 
-pmd-log:LOG_1000120 a owl:Class ;
-    rdfs:label "logistics process (PMDCo Logistics)"@en ;
-    rdfs:comment "Verified PMDCo Logistics class for a business process involving transport, preparation, storage, or receiving; aligned via skos:closeMatch to avoid BFO coupling."@en .
+pmd-log:LOG_1000120 a owl:Class .
 
-cmns-doc:Notice a owl:Class ;
-    rdfs:label "Notice (OMG Commons)"@en ;
-    rdfs:comment "Verified OMG Commons Documents class for formal announcements or intimations; aligned via skos:closeMatch to avoid mixing events and documents."@en .
+gleif-base:hasEntityStatus a owl:ObjectProperty .
 
-cmns-pts:Party a owl:Class ;
-    rdfs:label "Party (OMG Commons)"@en ;
-    rdfs:comment "Verified OMG Commons class used by FIBO FND Parties for an entity participating in an agreement."@en .
+gleif-base:hasLegalJurisdiction a owl:ObjectProperty .
+
+gleif-l1:LEI a owl:DatatypeProperty .
+
+gleif-l1:LegalEntity a owl:Class .
+
+gleif-l1:hasLegalName a owl:DatatypeProperty .
+
+gleif-l2:DirectConsolidation a owl:Class .
+
+gleif-l2:UltimateConsolidation a owl:Class .
+
+cmns-doc:Notice a owl:Class .
+
+cmns-pts:Party a owl:Class .
 

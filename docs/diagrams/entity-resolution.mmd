@@ -1,0 +1,52 @@
+%%{init: {
+  "theme": "base",
+  "fontFamily": "Inter, Helvetica, Arial, sans-serif",
+  "themeCSS": ".nodeLabel, .edgeLabel, .cluster-label, .label, foreignObject div, foreignObject span, text { font-family: Inter, Helvetica, Arial, sans-serif !important; }",
+  "themeVariables": {
+    "fontFamily": "Inter, Helvetica, Arial, sans-serif",
+    "fontSize": "13px",
+    "primaryColor": "#ffffff",
+    "primaryTextColor": "#1a1a1a",
+    "primaryBorderColor": "#4d4d4d",
+    "lineColor": "#4d4d4d",
+    "clusterBkg": "#f4f4f4",
+    "clusterBorder": "#9a9a9a",
+    "edgeLabelBackground": "#ffffff"
+  },
+  "flowchart": { "curve": "basis", "nodeSpacing": 48, "rankSpacing": 42, "padding": 10 }
+}}%%
+flowchart LR
+    subgraph EIA["<b>EIA-814</b> (datos reales)"]
+        E1["<b>R_S_NAME</b><br/>'MOTIVA ENTERPRISES LLC'<br/>3 filas desde Arabia Saudí"]
+    end
+
+    subgraph REC["<b>Recaps sintéticos</b>"]
+        R1["<b>Comprador del contrato</b><br/>'Motiva Enterprises'"]
+    end
+
+    ALIAS["<b>Tabla de alias</b><br/>Nombre crudo a LEI"]
+
+    subgraph GLEIF["<b>GLEIF</b>"]
+        G1["<b>L1: Identidad</b><br/>LEI y nombre legal<br/>'MOTIVA ENTERPRISES LLC'"]
+        G2["<b>L2: Jerarquía</b><br/>Matriz directa y<br/>matriz última (LEI)"]
+    end
+
+    OUT["<b>Grupo corporativo</b><br/>(Saudi Aramco)"]
+
+    E1 --> ALIAS
+    R1 --> ALIAS
+    ALIAS --> G1
+    G1 --> G2
+    G2 --> OUT
+
+    linkStyle default stroke:#4d4d4d,stroke-width:1.2px
+
+    classDef box fill:#ffffff,stroke:#4d4d4d,stroke-width:1px,color:#1a1a1a
+    classDef onto fill:#e9eef6,stroke:#2f4f7f,stroke-width:1.5px,color:#1a1a1a
+    classDef out fill:#ffffff,stroke:#1a1a1a,stroke-width:1.5px,color:#1a1a1a
+    class E1,R1,G1,G2 box
+    class ALIAS onto
+    class OUT out
+    style EIA fill:#f4f4f4,stroke:#9a9a9a,stroke-width:1px
+    style REC fill:#f4f4f4,stroke:#9a9a9a,stroke-width:1px
+    style GLEIF fill:#f4f4f4,stroke:#9a9a9a,stroke-width:1px

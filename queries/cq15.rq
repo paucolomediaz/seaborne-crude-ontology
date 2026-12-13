@@ -1,0 +1,22 @@
+# CQ15: What active contracts and aggregated volume does each corporate group hold directly or through subsidiaries?
+# Note: Dataset policy guarantees that only active contracts are stored in the knowledge graph, so every sc:PhysicalCrudeContract counted and summed here is active.
+PREFIX sc: <https://w3id.org/seaborne-crude#>
+
+SELECT ?corporateGroup ?unit
+       (COUNT(?contract) AS ?activeContracts)
+       (SUM(?value) AS ?aggregatedVolume)
+WHERE {
+    {
+        SELECT DISTINCT ?corporateGroup ?contract ?value ?unit
+        WHERE {
+            ?contract a sc:PhysicalCrudeContract ;
+                      (sc:hasBuyer|sc:hasSeller) ?party ;
+                      sc:hasContractedQuantity ?qty .
+            ?party sc:belongsToCorporateGroup ?corporateGroup .
+            ?qty sc:quantityValue ?value ;
+                 sc:hasQuantityUnit ?unit .
+        }
+    }
+}
+GROUP BY ?corporateGroup ?unit
+ORDER BY ?corporateGroup ?unit

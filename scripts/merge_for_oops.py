@@ -1,23 +1,42 @@
 #!/usr/bin/env python3
 # MIT License — Copyright (c) 2026 Pau Colomé
-"""Merge ontology/*.ttl into one RDF/XML file for OOPS!.
+"""Merge active first-party domain ontology modules into one RDF/XML file for OOPS!.
 
-Usage: .venv/bin/python scripts/merge_for_oops.py [out_dir]   (default: build/oops)
+Usage: .venv/bin/python scripts/merge_for_oops.py [--root DIR] [--out DIR]
 Writes merged.rdf (webapp/CLI input) and oops-request.xml (REST input).
 """
 
+import argparse
 from pathlib import Path
-import sys
 
-from rdflib import Graph, OWL
+import constants as C
 
-ROOT = Path(__file__).resolve().parent.parent
-out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build" / "oops"
+from rdflib import Graph, Namespace, OWL, RDF, RDFS, SKOS
+
+TIME = Namespace("http://www.w3.org/2006/time#")
+
+parser = argparse.ArgumentParser(
+    description="Merge active first-party domain ontology modules into RDF/XML for OOPS!."
+)
+parser.add_argument("--root", default="ontology", help="Ontology directory (default: ontology)")
+parser.add_argument("--out", default="build/oops", help="Output directory (default: build/oops)")
+args = parser.parse_args()
+
+ontology_dir = C.REPO_ROOT / args.root
+out = C.REPO_ROOT / args.out
 out.mkdir(parents=True, exist_ok=True)
 
 g = Graph()
-for f in sorted((ROOT / "ontology").glob("*.ttl")):
-    g.parse(f, format="turtle")
+for mod in C.DOMAIN_MODULES:
+    g.parse(ontology_dir / mod, format="turtle")
+
+
+owl_time_path = ontology_dir / "external" / "owl-time.ttl"
+if owl_time_path.is_file():
+    time_g = Graph().parse(owl_time_path, format="turtle")
+    for pred in (RDF.type, RDFS.label, RDFS.comment, SKOS.definition):
+        for obj in time_g.objects(TIME.ProperInterval, pred):
+            g.add((TIME.ProperInterval, pred, obj))
 
 # oops cannot resolve w3id imports
 g.remove((None, OWL.imports, None))

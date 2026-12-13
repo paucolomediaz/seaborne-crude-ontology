@@ -2,15 +2,13 @@
 """HermiT classification and OWL-Time hierarchy tests for logistics.ttl (CQ06, CQ08, CQ09, CQ10)."""
 
 from pathlib import Path
-import subprocess
 
-from rdflib import Graph, Namespace, OWL, RDF, RDFS, URIRef
+from rdflib import Namespace, RDF, RDFS, URIRef
 
-ROOT = Path(__file__).resolve().parent.parent
-CATALOG_PATH = ROOT / "ontology" / "catalog-v001.xml"
-ROBOT_BIN = ROOT / "tools" / "robot"
+from conftest import reason_hermit
+from scripts import constants as C
 
-SC = Namespace("https://w3id.org/seaborne-crude#")
+SC = C.SC
 TIME = Namespace("http://www.w3.org/2006/time#")
 EX = Namespace("https://example.org/test-logistics#")
 
@@ -106,43 +104,7 @@ ex:load1 a sc:LoadingEvent ;
 """
     abox_path.write_text(abox_ttl, encoding="utf-8")
 
-    result = subprocess.run(
-        [
-            str(ROBOT_BIN),
-            "reason",
-            "--catalog",
-            str(CATALOG_PATH),
-            "--reasoner",
-            "hermit",
-            "--axiom-generators",
-            "SubClass EquivalentClass ClassAssertion",
-            "--include-indirect",
-            "true",
-            "--input",
-            str(abox_path),
-            "--output",
-            str(inferred_path),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 0, (
-        f"ROBOT HermiT failed (rc={result.returncode}):\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
-    )
-
-    g = Graph()
-    g.parse(inferred_path, format="turtle")
-
-    # Zero unsatisfiable sc: classes
-    sc_prefix = str(SC)
-    unsat = [
-        str(s)
-        for s in set(g.subjects(OWL.equivalentClass, OWL.Nothing))
-        | set(g.subjects(RDFS.subClassOf, OWL.Nothing))
-        if isinstance(s, URIRef) and str(s).startswith(sc_prefix)
-    ]
-    assert unsat == [], f"Unsatisfiable sc: classes found: {unsat}"
+    g = reason_hermit(abox_path, inferred_path)
 
     # Laycan inferred under OWL-Time hierarchy
     assert (SC.Laycan, RDFS.subClassOf, TIME.ProperInterval) in g

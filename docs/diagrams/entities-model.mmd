@@ -1,0 +1,48 @@
+%%{init: {
+  "theme": "base",
+  "fontFamily": "Inter, Helvetica, Arial, sans-serif",
+  "themeCSS": ".nodeLabel, .edgeLabel, .cluster-label, .label, foreignObject div, foreignObject span, text { font-family: Inter, Helvetica, Arial, sans-serif !important; }",
+  "themeVariables": {
+    "fontFamily": "Inter, Helvetica, Arial, sans-serif",
+    "fontSize": "13px",
+    "primaryColor": "#ffffff",
+    "primaryTextColor": "#1a1a1a",
+    "primaryBorderColor": "#4d4d4d",
+    "lineColor": "#4d4d4d",
+    "clusterBkg": "#f4f4f4",
+    "clusterBorder": "#9a9a9a",
+    "edgeLabelBackground": "#ffffff"
+  },
+  "flowchart": { "curve": "basis", "nodeSpacing": 44, "rankSpacing": 52, "padding": 10 }
+}}%%
+flowchart LR
+    CON["<b>sc:PhysicalCrudeContract</b><br/>Contrato físico (Iter. 1)"]
+    PARTY["<b>sc:Party</b><br/>Parte contratante (Iter. 1)"]
+
+    subgraph S11["<b>entities.ttl — Paso 1.1</b> (GLEIF L1 y L2)"]
+        LE["<b>sc:LegalEntity</b><br/>leiCode, legalName,<br/>jurisdiction, entityStatus"]
+        CG["<b>sc:CorporateGroup</b><br/>Grupo corporativo"]
+    end
+
+    IMP["<b>sc:CrudeImportMonthlyRecord</b><br/>Registro EIA-814<br/>(Paso 1.3)"]
+    OC["<b>sc:OriginCountry</b><br/>País de origen<br/>(Paso 1.2)"]
+    CP["<b>sc:MaritimeChokepoint</b><br/>StraitOfHormuz<br/>(Paso 1.2)"]
+
+    CON -- "hasBuyer /<br/>hasSeller" --> PARTY
+    LE -- rdfs:subClassOf --> PARTY
+    LE -- "hasDirectParent /<br/>hasUltimateParent" --> LE
+    LE -. "belongsToCorporateGroup<br/>(inferido por cadena)" .-> CG
+    IMP -- importedBy --> LE
+    IMP -- hasOriginCountry --> OC
+    OC -- "exposedToChokepoint<br/>(Exclusive / Partial)" --> CP
+
+    linkStyle default stroke:#4d4d4d,stroke-width:1.2px
+    linkStyle 3 stroke:#2f4f7f,stroke-width:1.2px
+
+    classDef box fill:#ffffff,stroke:#4d4d4d,stroke-width:1px,color:#1a1a1a
+    classDef onto fill:#e9eef6,stroke:#2f4f7f,stroke-width:1.5px,color:#1a1a1a
+    classDef later fill:#ffffff,stroke:#777777,stroke-width:1px,stroke-dasharray: 4 3,color:#333333
+    class CON,PARTY box
+    class LE,CG onto
+    class IMP,OC,CP later
+    style S11 fill:#f4f4f4,stroke:#9a9a9a,stroke-width:1px

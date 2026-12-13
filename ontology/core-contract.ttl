@@ -20,15 +20,6 @@ skos:definition a owl:AnnotationProperty .
 
 skos:note a owl:AnnotationProperty .
 
-sc:backedByRecap a owl:ObjectProperty ;
-    rdfs:label "backed by recap"@en,
-        "respaldado por resumen de operación"@es ;
-    rdfs:domain sc:PhysicalCrudeContract ;
-    rdfs:range sc:DealRecap ;
-    rdfs:subPropertyOf sc:hasContractDocument ;
-    skos:definition "Links a physical crude oil sales contract to the deal recap confirming its negotiated commercial terms."@en,
-        "Vincula un contrato físico de compraventa de crudo con el resumen de operación que confirma sus términos comerciales negociados."@es .
-
 sc:contractDate a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     rdfs:label "contract date"@en,
@@ -46,52 +37,6 @@ sc:contractId a owl:DatatypeProperty,
     rdfs:range xsd:string ;
     skos:definition "Unique identifier of a contract."@en,
         "Identificador único de un contrato."@es .
-
-sc:hasBuyer a owl:FunctionalProperty,
-        owl:ObjectProperty ;
-    rdfs:label "has buyer"@en,
-        "tiene comprador"@es ;
-    rdfs:domain sc:PhysicalCrudeContract ;
-    rdfs:range sc:Party ;
-    skos:definition "Links a physical crude oil sales contract to the party buying and receiving the crude oil."@en,
-        "Vincula un contrato físico de compraventa de crudo con la parte que compra y recibe el crudo."@es .
-
-sc:hasContractedQuantity a owl:FunctionalProperty,
-        owl:ObjectProperty ;
-    rdfs:label "has contracted quantity"@en,
-        "tiene cantidad contratada"@es ;
-    rdfs:domain sc:PhysicalCrudeContract ;
-    rdfs:range sc:CargoQuantity ;
-    skos:definition "Links a physical crude oil sales contract to its per-cargo (parcel) contracted quantity baseline."@en,
-        "Vincula un contrato físico de compraventa de crudo con la cantidad contratada base por cargamento o lote."@es .
-
-sc:hasQuantityUnit a owl:FunctionalProperty,
-        owl:ObjectProperty ;
-    rdfs:label "has quantity unit"@en,
-        "tiene unidad de cantidad"@es ;
-    rdfs:domain sc:CargoQuantity ;
-    rdfs:range sc:QuantityUnit ;
-    skos:definition "Links a cargo quantity to its unit of measure (such as barrel or metric tonne)."@en,
-        "Vincula una cantidad de cargamento con su unidad de medida (como barril o tonelada métrica)."@es .
-
-sc:hasSeller a owl:FunctionalProperty,
-        owl:ObjectProperty ;
-    rdfs:label "has seller"@en,
-        "tiene vendedor"@es ;
-    rdfs:domain sc:PhysicalCrudeContract ;
-    rdfs:range sc:Party ;
-    skos:definition "Links a physical crude oil sales contract to the party selling and delivering the crude oil."@en,
-        "Vincula un contrato físico de compraventa de crudo con la parte que vende y entrega el crudo."@es .
-
-sc:incorporatesGTC a owl:FunctionalProperty,
-        owl:ObjectProperty ;
-    rdfs:label "incorporates GT&Cs"@en,
-        "incorpora condiciones generales"@es ;
-    rdfs:domain sc:PhysicalCrudeContract ;
-    rdfs:range sc:GTC ;
-    rdfs:subPropertyOf sc:hasContractDocument ;
-    skos:definition "Links a physical crude oil sales contract to the general terms and conditions incorporated into it."@en,
-        "Vincula un contrato físico de compraventa de crudo con las condiciones generales incorporadas al mismo."@es .
 
 sc:nominationNoticeDays a owl:DatatypeProperty,
         owl:FunctionalProperty ;
@@ -137,14 +82,6 @@ sc:Barrel a owl:NamedIndividual,
     skos:definition "US petroleum barrel (42 US gallons) at 60 degrees Fahrenheit."@en,
         "Barril petrolero estadounidense (42 galones estadounidenses) a 60 grados Fahrenheit."@es .
 
-sc:DealRecap a owl:Class ;
-    rdfs:label "Deal Recap"@en,
-        "Resumen de Operación"@es ;
-    rdfs:subClassOf sc:ContractDocument ;
-    owl:disjointWith sc:GTC ;
-    skos:definition "Summary of the key commercial terms of a physical crude oil trade, typically used for communication between buyer and seller before a formal contract is issued."@en,
-        "Resumen de los términos comerciales clave de una operación de compraventa de crudo físico, utilizado normalmente para la comunicación entre comprador y vendedor antes de la emisión de un contrato formal."@es .
-
 sc:MetricTonne a owl:NamedIndividual,
         sc:QuantityUnit ;
     rdfs:label "Metric Tonne (MT)"@en,
@@ -160,6 +97,138 @@ sc:SpotContract a owl:Class ;
     skos:definition "Physical crude oil sales contract for a single cargo or parcel with immediate or near-term delivery."@en,
         "Contrato físico de compraventa de crudo para un único cargamento o lote con entrega inmediata o a corto plazo."@es .
 
+sc:backedByRecap a owl:ObjectProperty ;
+    rdfs:label "backed by recap"@en,
+        "respaldado por resumen de operación"@es ;
+    rdfs:domain sc:PhysicalCrudeContract ;
+    rdfs:range sc:DealRecap ;
+    rdfs:subPropertyOf sc:hasContractDocument ;
+    owl:inverseOf sc:backsContract ;
+    skos:definition "Links a physical crude oil sales contract to the deal recap confirming its negotiated commercial terms."@en,
+        "Vincula un contrato físico de compraventa de crudo con el resumen de operación que confirma sus términos comerciales negociados."@es .
+
+sc:backsContract a owl:ObjectProperty ;
+    rdfs:label "backs contract"@en,
+        "respalda contrato"@es ;
+    rdfs:domain sc:DealRecap ;
+    rdfs:range sc:PhysicalCrudeContract ;
+    rdfs:subPropertyOf sc:isContractDocumentOf ;
+    owl:inverseOf sc:backedByRecap ;
+    skos:definition "Links a deal recap to the physical crude oil sales contract whose negotiated commercial terms it confirms."@en,
+        "Vincula un resumen de operación con el contrato físico de compraventa de crudo cuyos términos comerciales negociados confirma."@es .
+
+sc:hasBuyer a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has buyer"@en,
+        "tiene comprador"@es ;
+    rdfs:domain sc:PhysicalCrudeContract ;
+    rdfs:range sc:Party ;
+    owl:inverseOf sc:isBuyerOf ;
+    skos:definition "Links a physical crude oil sales contract to the party buying and receiving the crude oil."@en,
+        "Vincula un contrato físico de compraventa de crudo con la parte que compra y recibe el crudo."@es .
+
+sc:hasContractedQuantity a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has contracted quantity"@en,
+        "tiene cantidad contratada"@es ;
+    rdfs:domain sc:PhysicalCrudeContract ;
+    rdfs:range sc:CargoQuantity ;
+    owl:inverseOf sc:isContractedQuantityOf ;
+    skos:definition "Links a physical crude oil sales contract to its per-cargo (parcel) contracted quantity baseline."@en,
+        "Vincula un contrato físico de compraventa de crudo con la cantidad contratada base por cargamento o lote."@es .
+
+sc:hasQuantityUnit a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has quantity unit"@en,
+        "tiene unidad de cantidad"@es ;
+    rdfs:domain sc:CargoQuantity ;
+    rdfs:range sc:QuantityUnit ;
+    owl:inverseOf sc:isQuantityUnitOf ;
+    skos:definition "Links a cargo quantity to its unit of measure (such as barrel or metric tonne)."@en,
+        "Vincula una cantidad de cargamento con su unidad de medida (como barril o tonelada métrica)."@es .
+
+sc:hasSeller a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has seller"@en,
+        "tiene vendedor"@es ;
+    rdfs:domain sc:PhysicalCrudeContract ;
+    rdfs:range sc:Party ;
+    owl:inverseOf sc:isSellerOf ;
+    skos:definition "Links a physical crude oil sales contract to the party selling and delivering the crude oil."@en,
+        "Vincula un contrato físico de compraventa de crudo con la parte que vende y entrega el crudo."@es .
+
+sc:incorporatesGTC a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "incorporates GT&Cs"@en,
+        "incorpora condiciones generales"@es ;
+    rdfs:domain sc:PhysicalCrudeContract ;
+    rdfs:range sc:GTC ;
+    rdfs:subPropertyOf sc:hasContractDocument ;
+    owl:inverseOf sc:isIncorporatedInContract ;
+    skos:definition "Links a physical crude oil sales contract to the general terms and conditions incorporated into it."@en,
+        "Vincula un contrato físico de compraventa de crudo con las condiciones generales incorporadas al mismo."@es .
+
+sc:isBuyerOf a owl:ObjectProperty ;
+    rdfs:label "is buyer of"@en,
+        "es comprador de"@es ;
+    rdfs:domain sc:Party ;
+    rdfs:range sc:PhysicalCrudeContract ;
+    owl:inverseOf sc:hasBuyer ;
+    skos:definition "Links a party to a physical crude oil sales contract in which it acts as the buyer."@en,
+        "Vincula una parte con un contrato físico de compraventa de crudo en el que actúa como comprador."@es .
+
+sc:isContractedQuantityOf a owl:ObjectProperty ;
+    rdfs:label "is contracted quantity of"@en,
+        "es cantidad contratada de"@es ;
+    rdfs:domain sc:CargoQuantity ;
+    rdfs:range sc:PhysicalCrudeContract ;
+    owl:inverseOf sc:hasContractedQuantity ;
+    skos:definition "Links a cargo quantity baseline to the physical crude oil sales contract it specifies."@en,
+        "Vincula una cantidad base de cargamento con el contrato físico de compraventa de crudo que la especifica."@es .
+
+sc:isIncorporatedInContract a owl:ObjectProperty ;
+    rdfs:label "is incorporated in contract"@en,
+        "se incorpora en contrato"@es ;
+    rdfs:domain sc:GTC ;
+    rdfs:range sc:PhysicalCrudeContract ;
+    rdfs:subPropertyOf sc:isContractDocumentOf ;
+    owl:inverseOf sc:incorporatesGTC ;
+    skos:definition "Links general terms and conditions to a physical crude oil sales contract that incorporates them."@en,
+        "Vincula unas condiciones generales con un contrato físico de compraventa de crudo que las incorpora."@es .
+
+sc:isQuantityUnitOf a owl:ObjectProperty ;
+    rdfs:label "is quantity unit of"@en,
+        "es unidad de cantidad de"@es ;
+    rdfs:domain sc:QuantityUnit ;
+    rdfs:range sc:CargoQuantity ;
+    owl:inverseOf sc:hasQuantityUnit ;
+    skos:definition "Links a unit of measure to a cargo quantity expressed in that unit."@en,
+        "Vincula una unidad de medida con una cantidad de cargamento expresada en dicha unidad."@es .
+
+sc:isSellerOf a owl:ObjectProperty ;
+    rdfs:label "is seller of"@en,
+        "es vendedor de"@es ;
+    rdfs:domain sc:Party ;
+    rdfs:range sc:PhysicalCrudeContract ;
+    owl:inverseOf sc:hasSeller ;
+    skos:definition "Links a party to a physical crude oil sales contract in which it acts as the seller."@en,
+        "Vincula una parte con un contrato físico de compraventa de crudo en el que actúa como vendedor."@es .
+
+sc:DealRecap a owl:Class ;
+    rdfs:label "Deal Recap"@en,
+        "Resumen de Operación"@es ;
+    rdfs:subClassOf sc:ContractDocument ;
+    owl:disjointWith sc:GTC ;
+    skos:definition "Summary of the key commercial terms of a physical crude oil trade, typically used for communication between buyer and seller before a formal contract is issued."@en,
+        "Resumen de los términos comerciales clave de una operación de compraventa de crudo físico, utilizado normalmente para la comunicación entre comprador y vendedor antes de la emisión de un contrato formal."@es .
+
+sc:TermContract a owl:Class ;
+    rdfs:label "Term Contract"@en,
+        "Contrato a Término"@es ;
+    rdfs:subClassOf sc:PhysicalCrudeContract ;
+    skos:definition "Ongoing physical crude oil sales contract covering multiple scheduled cargoes over an agreed period."@en,
+        "Contrato físico continuo de compraventa de crudo que cubre múltiples cargamentos programados durante un período acordado."@es .
+
 sc:GTC a owl:Class ;
     rdfs:label "General Terms and Conditions"@en,
         "Términos y Condiciones Generales"@es ;
@@ -169,20 +238,23 @@ sc:GTC a owl:Class ;
     skos:definition "Standard, pre-drafted clauses that set the baseline rules for commercial transactions between businesses, not specific to any single deal"@en,
         "Cláusulas estándares y pre-redactadas que establecen las reglas básicas para las transacciones comerciales entre empresas, no específicas para una única operación"@es .
 
-sc:TermContract a owl:Class ;
-    rdfs:label "Term Contract"@en,
-        "Contrato a Término"@es ;
-    rdfs:subClassOf sc:PhysicalCrudeContract ;
-    skos:definition "Ongoing physical crude oil sales contract covering multiple scheduled cargoes over an agreed period."@en,
-        "Contrato físico continuo de compraventa de crudo que cubre múltiples cargamentos programados durante un período acordado."@es .
-
 sc:hasContractDocument a owl:ObjectProperty ;
     rdfs:label "has contract document"@en,
         "tiene documento contractual"@es ;
     rdfs:domain sc:PhysicalCrudeContract ;
     rdfs:range sc:ContractDocument ;
+    owl:inverseOf sc:isContractDocumentOf ;
     skos:definition "Links a physical crude oil sales contract to one of its constituent contractual documents."@en,
         "Vincula un contrato físico de compraventa de crudo con uno de sus documentos contractuales constitutivos."@es .
+
+sc:isContractDocumentOf a owl:ObjectProperty ;
+    rdfs:label "is contract document of"@en,
+        "es documento contractual de"@es ;
+    rdfs:domain sc:ContractDocument ;
+    rdfs:range sc:PhysicalCrudeContract ;
+    owl:inverseOf sc:hasContractDocument ;
+    skos:definition "Links a contractual document to the physical crude oil sales contract it forms part of."@en,
+        "Vincula un documento contractual con el contrato físico de compraventa de crudo del que forma parte."@es .
 
 sc:Party a owl:Class ;
     rdfs:label "Party"@en,
@@ -190,17 +262,17 @@ sc:Party a owl:Class ;
     skos:definition "A legal entity that is a party to a contract."@en,
         "Entidad legal que es parte de un contrato."@es .
 
-sc:CargoQuantity a owl:Class ;
-    rdfs:label "Cargo Quantity"@en,
-        "Cantidad de Cargamento"@es ;
-    skos:definition "Measured or contracted quantity of crude oil (in volume or mass units) paired with its unit of measure."@en,
-        "Cantidad medida o contratada de crudo (en unidades de volumen o masa) junto con su unidad de medida."@es .
-
 sc:QuantityUnit a owl:Class ;
     rdfs:label "Quantity Unit"@en,
         "Unidad de Cantidad"@es ;
     skos:definition "Unit of measure used to express physical crude oil quantities."@en,
         "Unidad de medida utilizada para expresar cantidades físicas de crudo."@es .
+
+sc:CargoQuantity a owl:Class ;
+    rdfs:label "Cargo Quantity"@en,
+        "Cantidad de Cargamento"@es ;
+    skos:definition "Measured or contracted quantity of crude oil (in volume or mass units) paired with its unit of measure."@en,
+        "Cantidad medida o contratada de crudo (en unidades de volumen o masa) junto con su unidad de medida."@es .
 
 sc:ContractDocument a owl:Class ;
     rdfs:label "Contract Document"@en,

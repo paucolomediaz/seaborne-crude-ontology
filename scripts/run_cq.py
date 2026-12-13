@@ -5,29 +5,39 @@
 Usage: .venv/bin/python scripts/run_cq.py queries/cq01.rq
 """
 
+import hashlib
 from pathlib import Path
 import subprocess
 import sys
 
-from rdflib import Graph, OWL, RDF, URIRef
+import constants as C
 
-ROOT = Path(__file__).resolve().parent.parent
-INFERRED = Path("/tmp/seaborne-crude-inferred.ttl")
+from rdflib import Graph, Literal, OWL, RDF, URIRef
+
+
+def _cache_digest() -> str:
+    h = hashlib.sha256()
+    for p in (*sorted(C.ONTOLOGY_DIR.glob("*.ttl")), C.CATALOG_PATH, *sorted(C.FIXTURES_DIR.glob("*.ttl"))):
+        h.update(p.read_bytes())
+    return h.hexdigest()[:12]
+
+
+INFERRED = Path(f"/tmp/seaborne-crude-inferred-{_cache_digest()}.ttl")
 
 if not INFERRED.exists():
     wrap = Graph()
-    for f in sorted((ROOT / "data").glob("*.ttl")):
+    for f in sorted(C.FIXTURES_DIR.glob("*.ttl")):
         wrap.parse(f, format="turtle")
-    onto = URIRef("https://w3id.org/seaborne-crude/examples/all")
+    onto = URIRef(f"{C.BASE_IRI}/examples/all")
     wrap.add((onto, RDF.type, OWL.Ontology))
-    wrap.add((onto, OWL.imports, URIRef("https://w3id.org/seaborne-crude")))
+    wrap.add((onto, OWL.imports, URIRef(C.BASE_IRI)))
     wrap.serialize("/tmp/seaborne-crude-wrap.ttl", format="turtle")
     subprocess.run(
         [
-            str(ROOT / "tools" / "robot"), "reason",
-            "--catalog", str(ROOT / "ontology" / "catalog-v001.xml"),
+            str(C.ROBOT_BIN), "reason",
+            "--catalog", str(C.CATALOG_PATH),
             "--reasoner", "hermit",
-            "--axiom-generators", "SubClass EquivalentClass ClassAssertion",
+            "--axiom-generators", "SubClass EquivalentClass ClassAssertion PropertyAssertion",
             "--include-indirect", "true",
             "--input", "/tmp/seaborne-crude-wrap.ttl",
             "--output", str(INFERRED),
@@ -36,8 +46,12 @@ if not INFERRED.exists():
     )
 
 g = Graph().parse(INFERRED, format="turtle")
-for mod in ("core-contract.ttl", "incoterms.ttl", "logistics.ttl", "quality.ttl"):
-    g.parse(ROOT / "ontology" / mod, format="turtle")
+anon_dt = URIRef("internal:anonymous-constants")
+for s, p, o in list(g):
+    if isinstance(o, Literal) and o.datatype == anon_dt:
+        g.remove((s, p, o))
+for mod in C.DOMAIN_MODULES:
+    g.parse(C.ONTOLOGY_DIR / mod, format="turtle")
 
 res = g.query(Path(sys.argv[1]).read_text(encoding="utf-8"))
 print(" | ".join(str(v) for v in res.vars))

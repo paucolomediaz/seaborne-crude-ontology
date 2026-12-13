@@ -3,7 +3,7 @@ PREFIX sc: <https://w3id.org/seaborne-crude#>
 
 SELECT ?contractId ?rule
 WHERE {
-    ?contract a sc:SellerFreightAndTransitRiskContract ;
+    ?contract a sc:SellerFreightRiskContract ;
               sc:contractId ?contractId ;
               sc:hasIncotermRule ?rule .
 }

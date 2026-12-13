@@ -1,0 +1,27 @@
+PREFIX ref: <https://w3id.org/seaborne-crude/reference#>
+PREFIX sc: <https://w3id.org/seaborne-crude#>
+# Which corporate groups imported seaborne crude from Strait of Hormuz-exposed origins in a given period, and in what volume?
+# Note: we treat partial or full exposure to the strait of Hormuz as affected, given the question is ambiguous and does not specify the level.
+
+SELECT 
+    ?corporateGroup 
+    ?period
+    ?exposureLevel
+    ?unit
+    (SUM(?value) AS ?volume)
+WHERE {
+    ?record a sc:CrudeImportMonthlyRecord ;
+        sc:importedBy/sc:belongsToCorporateGroup ?corporateGroup ;
+        sc:hasOriginCountry ?origin ;
+        sc:reportPeriod ?period ;
+        sc:hasImportedQuantity ?qty .
+
+    ?qty sc:quantityValue ?value ;
+         sc:hasQuantityUnit ?unit .
+
+    ?origin a sc:ChokepointExposedOrigin ;
+        sc:exposedToChokepoint ref:hormuz-strait ;
+        sc:hasChokepointExposureLevel ?exposureLevel .
+}
+GROUP BY ?corporateGroup ?period ?exposureLevel ?unit
+ORDER BY ?corporateGroup ?period ?exposureLevel ?unit

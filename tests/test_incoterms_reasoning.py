@@ -2,15 +2,13 @@
 """HermiT classification tests for Incoterms defined contract classes (CQ01, CQ02, CQ05, CQ07)."""
 
 from pathlib import Path
-import subprocess
 
-from rdflib import Graph, Namespace, OWL, RDF, RDFS, URIRef
+from rdflib import Graph, Namespace, RDF, RDFS, URIRef
 
-ROOT = Path(__file__).resolve().parent.parent
-CATALOG_PATH = ROOT / "ontology" / "catalog-v001.xml"
-ROBOT_BIN = ROOT / "tools" / "robot"
+from conftest import reason_hermit
+from scripts import constants as C
 
-SC = Namespace("https://w3id.org/seaborne-crude#")
+SC = C.SC
 EX = Namespace("https://example.org/test-incoterms#")
 
 INCOTERM_DEFINED_CLASSES = {
@@ -21,7 +19,7 @@ INCOTERM_DEFINED_CLASSES = {
     SC.SellerInsuredContract,
     SC.BuyerVesselNominationContract,
     SC.SellerVesselNominationContract,
-    SC.SellerFreightAndTransitRiskContract,
+    SC.SellerFreightRiskContract,
 }
 
 
@@ -51,50 +49,14 @@ ex:contract_dap a sc:SpotContract ;
 """
     abox_path.write_text(abox_ttl, encoding="utf-8")
 
-    result = subprocess.run(
-        [
-            str(ROBOT_BIN),
-            "reason",
-            "--catalog",
-            str(CATALOG_PATH),
-            "--reasoner",
-            "hermit",
-            "--axiom-generators",
-            "SubClass EquivalentClass ClassAssertion",
-            "--include-indirect",
-            "true",
-            "--input",
-            str(abox_path),
-            "--output",
-            str(inferred_path),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 0, (
-        f"ROBOT HermiT failed (rc={result.returncode}):\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
-    )
-
-    g = Graph()
-    g.parse(inferred_path, format="turtle")
-
-    # Zero unsatisfiable sc: classes
-    sc_prefix = str(SC)
-    unsat = [
-        str(s)
-        for s in set(g.subjects(OWL.equivalentClass, OWL.Nothing))
-        | set(g.subjects(RDFS.subClassOf, OWL.Nothing))
-        if isinstance(s, URIRef) and str(s).startswith(sc_prefix)
-    ]
-    assert unsat == [], f"Unsatisfiable sc: classes found: {unsat}"
+    g = reason_hermit(abox_path, inferred_path)
 
     # Composite class subsumption (CQ05)
-    assert (SC.SellerFreightAndTransitRiskContract, RDFS.subClassOf, SC.SellerFreightContract) in g
-    assert (SC.SellerFreightAndTransitRiskContract, RDFS.subClassOf, SC.SellerTransitRiskContract) in g
+    assert (SC.SellerFreightRiskContract, RDFS.subClassOf, SC.SellerFreightContract) in g
+    assert (SC.SellerFreightRiskContract, RDFS.subClassOf, SC.SellerTransitRiskContract) in g
 
     # Risk transfer point assertions per Incoterm rule (asserted in incoterms.ttl)
-    incoterms_g = Graph().parse(ROOT / "ontology" / "incoterms.ttl", format="turtle")
+    incoterms_g = Graph().parse(C.ONTOLOGY_DIR / "incoterms.ttl", format="turtle")
     assert (SC.FOB, SC.riskTransferPoint, SC.OnBoardAtLoadPort) in incoterms_g
     assert (SC.CFR, SC.riskTransferPoint, SC.OnBoardAtLoadPort) in incoterms_g
     assert (SC.CIF, SC.riskTransferPoint, SC.OnBoardAtLoadPort) in incoterms_g
@@ -122,7 +84,7 @@ ex:contract_dap a sc:SpotContract ;
             SC.SellerTransitRiskContract,
             SC.SellerFreightContract,
             SC.SellerVesselNominationContract,
-            SC.SellerFreightAndTransitRiskContract,
+            SC.SellerFreightRiskContract,
         },
     }
 

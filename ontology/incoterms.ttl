@@ -55,9 +55,9 @@ sc:BuyerVesselNominationContract a owl:Class ;
     skos:definition "Physical crude oil sales contract whose Incoterm rule requires the buyer to nominate the carrying vessel (FOB)."@en,
         "Contrato físico de compraventa de crudo cuya regla Incoterm obliga al comprador a nominar el buque transportista (FOB)."@es .
 
-sc:SellerFreightAndTransitRiskContract a owl:Class ;
-    rdfs:label "Seller Freight and Transit Risk Contract"@en,
-        "Contrato con Flete y Riesgo en Tránsito del Vendedor"@es ;
+sc:SellerFreightRiskContract a owl:Class ;
+    rdfs:label "Seller Freight-Risk Contract"@en,
+        "Contrato de Flete y Riesgo del Vendedor"@es ;
     rdfs:subClassOf sc:PhysicalCrudeContract ;
     owl:equivalentClass [ a owl:Class ;
             owl:intersectionOf ( sc:SellerFreightContract sc:SellerTransitRiskContract ) ] ;
@@ -87,24 +87,6 @@ sc:SellerVesselNominationContract a owl:Class ;
                     owl:onProperty sc:vesselNominator ] ] ;
     skos:definition "Physical crude oil sales contract whose Incoterm rule requires the seller to nominate the carrying vessel (CFR, CIF, DAP)."@en,
         "Contrato físico de compraventa de crudo cuya regla Incoterm obliga al vendedor a nominar el buque transportista (CFR, CIF, DAP)."@es .
-
-sc:hasIncotermEdition a owl:FunctionalProperty,
-        owl:ObjectProperty ;
-    rdfs:label "has Incoterm edition"@en,
-        "tiene edición de Incoterms"@es ;
-    rdfs:domain sc:ContractDocument ;
-    rdfs:range sc:IncotermEdition ;
-    skos:definition "Links a contract document to its ICC Incoterms edition."@en,
-        "Vincula un documento contractual con su edición de Incoterms de la CCI."@es .
-
-sc:riskTransferPoint a owl:FunctionalProperty,
-        owl:ObjectProperty ;
-    rdfs:label "risk transfer point"@en,
-        "punto de transferencia del riesgo"@es ;
-    rdfs:domain sc:IncotermRule ;
-    rdfs:range sc:RiskTransferPoint ;
-    skos:definition "Links an ICC Incoterm rule to the milestone where cargo risk transfers from seller to buyer"@en,
-        "Vincula una regla Incoterm con el hito en el que el riesgo de la carga se transfiere del vendedor al comprador"@es .
 
 <https://w3id.org/seaborne-crude/incoterms> a owl:Ontology ;
     dcterms:creator "Pau Colomé Diaz" ;
@@ -211,16 +193,88 @@ sc:SellerTransitRiskContract a owl:Class ;
     skos:definition "Physical crude oil sales contract whose Incoterm rule allocates cargo loss or damage risk during sea transit to the seller (DAP)."@en,
         "Contrato físico de compraventa de crudo cuya regla Incoterm asigna al vendedor el riesgo de pérdida o daño de la carga durante el tránsito marítimo (DAP)."@es .
 
-sc:mandatoryInsurancePayer a owl:FunctionalProperty,
+sc:hasIncotermEdition a owl:FunctionalProperty,
         owl:ObjectProperty ;
-    rdfs:label "mandatory insurance payer"@en,
-        "pagador del seguro obligatorio"@es ;
+    rdfs:label "has Incoterm edition"@en,
+        "tiene edición de Incoterms"@es ;
+    rdfs:domain sc:ContractDocument ;
+    rdfs:range sc:IncotermEdition ;
+    owl:inverseOf sc:isIncotermEditionOf ;
+    skos:definition "Links a contract document to its ICC Incoterms edition."@en,
+        "Vincula un documento contractual con su edición de Incoterms de la CCI."@es .
+
+sc:isFreightPayerIn a owl:ObjectProperty ;
+    rdfs:label "is freight payer in"@en,
+        "es pagador del flete en"@es ;
+    rdfs:domain sc:ContractualRole ;
+    rdfs:range sc:IncotermRule ;
+    owl:inverseOf sc:freightPayer ;
+    skos:definition "Links a contractual role to an Incoterms rule under which it contracts and pays for main sea freight."@en,
+        "Vincula un rol contractual con una regla Incoterms bajo la cual contrata y paga el flete marítimo principal."@es .
+
+sc:isIncotermEditionOf a owl:ObjectProperty ;
+    rdfs:label "is Incoterm edition of"@en,
+        "es edición de Incoterms de"@es ;
+    rdfs:domain sc:IncotermEdition ;
+    rdfs:range sc:ContractDocument ;
+    owl:inverseOf sc:hasIncotermEdition ;
+    skos:definition "Links an ICC Incoterms edition to a contract document governed by that edition."@en,
+        "Vincula una edición de Incoterms de la CCI con un documento contractual regido por esa edición."@es .
+
+sc:isIncotermRuleOf a owl:ObjectProperty ;
+    rdfs:label "is Incoterm rule of"@en,
+        "es regla Incoterm de"@es ;
     rdfs:domain sc:IncotermRule ;
-    rdfs:range sc:ContractualRole ;
-    skos:definition "Contractual role required to arrange and pay for minimum marine cargo insurance under an Incoterms rule."@en,
-        "Rol contractual obligado a contratar y pagar el seguro marítimo mínimo de la carga según una regla Incoterms."@es ;
-    skos:note "Applies to CIF only (ICC Clause C, at least 110% of contract value); FOB, CFR, and DAP require no insurance."@en,
-        "Aplica solo a CIF (Cláusula C de ICC, al menos el 110% del valor del contrato); FOB, CFR y DAP no exigen seguro."@es .
+    rdfs:range sc:PhysicalCrudeContract ;
+    owl:inverseOf sc:hasIncotermRule ;
+    skos:definition "Links an Incoterms rule to a physical crude contract it governs."@en,
+        "Vincula una regla Incoterms con un contrato físico de crudo al que rige."@es .
+
+sc:isMandatoryInsurancePayerIn a owl:ObjectProperty ;
+    rdfs:label "is mandatory insurance payer in"@en,
+        "es pagador del seguro obligatorio en"@es ;
+    rdfs:domain sc:ContractualRole ;
+    rdfs:range sc:IncotermRule ;
+    owl:inverseOf sc:mandatoryInsurancePayer ;
+    skos:definition "Links a contractual role to an Incoterms rule under which it must arrange and pay for minimum marine cargo insurance."@en,
+        "Vincula un rol contractual con una regla Incoterms bajo la cual debe contratar y pagar el seguro marítimo mínimo de la carga."@es .
+
+sc:isRiskTransferPointOf a owl:ObjectProperty ;
+    rdfs:label "is risk transfer point of"@en,
+        "es punto de transferencia del riesgo de"@es ;
+    rdfs:domain sc:RiskTransferPoint ;
+    rdfs:range sc:IncotermRule ;
+    owl:inverseOf sc:riskTransferPoint ;
+    skos:definition "Links a risk transfer milestone to an ICC Incoterm rule that sets it as the transfer point."@en,
+        "Vincula un hito de transferencia de riesgo con una regla Incoterm de la CCI que lo establece como punto de transferencia."@es .
+
+sc:isTransitRiskBearerIn a owl:ObjectProperty ;
+    rdfs:label "is transit risk bearer in"@en,
+        "es responsable del riesgo en tránsito en"@es ;
+    rdfs:domain sc:ContractualRole ;
+    rdfs:range sc:IncotermRule ;
+    owl:inverseOf sc:transitRiskBearer ;
+    skos:definition "Links a contractual role to an Incoterms rule under which it bears cargo loss or damage risk during sea transit."@en,
+        "Vincula un rol contractual con una regla Incoterms bajo la cual asume el riesgo de pérdida o daño de la carga durante el tránsito marítimo."@es .
+
+sc:isVesselNominatorIn a owl:ObjectProperty ;
+    rdfs:label "is vessel nominator in"@en,
+        "es nominador del buque en"@es ;
+    rdfs:domain sc:ContractualRole ;
+    rdfs:range sc:IncotermRule ;
+    owl:inverseOf sc:vesselNominator ;
+    skos:definition "Links a contractual role to an Incoterms rule under which it is responsible for nominating the vessel."@en,
+        "Vincula un rol contractual con una regla Incoterms bajo la cual es responsable de nominar el buque."@es .
+
+sc:riskTransferPoint a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "risk transfer point"@en,
+        "punto de transferencia del riesgo"@es ;
+    rdfs:domain sc:IncotermRule ;
+    rdfs:range sc:RiskTransferPoint ;
+    owl:inverseOf sc:isRiskTransferPointOf ;
+    skos:definition "Links an ICC Incoterm rule to the milestone where cargo risk transfers from seller to buyer"@en,
+        "Vincula una regla Incoterm con el hito en el que el riesgo de la carga se transfiere del vendedor al comprador"@es .
 
 sc:ArrivalAtDestination a owl:NamedIndividual,
         sc:RiskTransferPoint ;
@@ -229,12 +283,25 @@ sc:ArrivalAtDestination a owl:NamedIndividual,
     skos:definition "Cargo risk transfers from seller to buyer when the goods arrive at destination port ready for unloading"@en,
         "La transferencia del riesgo de la carga entre vendedor y comprador se produce en destino cuando los bienes están listos para descargar"@es .
 
+sc:mandatoryInsurancePayer a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "mandatory insurance payer"@en,
+        "pagador del seguro obligatorio"@es ;
+    rdfs:domain sc:IncotermRule ;
+    rdfs:range sc:ContractualRole ;
+    owl:inverseOf sc:isMandatoryInsurancePayerIn ;
+    skos:definition "Contractual role required to arrange and pay for minimum marine cargo insurance under an Incoterms rule."@en,
+        "Rol contractual obligado a contratar y pagar el seguro marítimo mínimo de la carga según una regla Incoterms."@es ;
+    skos:note "Applies to CIF only (ICC Clause C, at least 110% of contract value); FOB, CFR, and DAP require no insurance."@en,
+        "Aplica solo a CIF (Cláusula C de ICC, al menos el 110% del valor del contrato); FOB, CFR y DAP no exigen seguro."@es .
+
 sc:freightPayer a owl:FunctionalProperty,
         owl:ObjectProperty ;
     rdfs:label "freight payer"@en,
         "pagador del flete"@es ;
     rdfs:domain sc:IncotermRule ;
     rdfs:range sc:ContractualRole ;
+    owl:inverseOf sc:isFreightPayerIn ;
     skos:definition "Contractual role that contracts and pays for main sea freight under an Incoterms rule."@en,
         "Rol contractual que contrata y paga el flete marítimo principal según una regla Incoterms."@es .
 
@@ -244,6 +311,7 @@ sc:transitRiskBearer a owl:FunctionalProperty,
         "responsable del riesgo en tránsito"@es ;
     rdfs:domain sc:IncotermRule ;
     rdfs:range sc:ContractualRole ;
+    owl:inverseOf sc:isTransitRiskBearerIn ;
     skos:definition "Contractual role that bears cargo loss or damage risk during sea transit under an Incoterms rule."@en,
         "Rol contractual que asume el riesgo de pérdida o daño de la carga durante el tránsito marítimo según una regla Incoterms."@es .
 
@@ -253,14 +321,9 @@ sc:vesselNominator a owl:FunctionalProperty,
         "nominador del buque"@es ;
     rdfs:domain sc:IncotermRule ;
     rdfs:range sc:ContractualRole ;
+    owl:inverseOf sc:isVesselNominatorIn ;
     skos:definition "Contractual role responsible for nominating the vessel under an Incoterms rule."@en,
         "Rol contractual responsable de nominar el buque según una regla Incoterms."@es .
-
-sc:IncotermEdition a owl:Class ;
-    rdfs:label "Incoterm Edition"@en,
-        "Edición de Incoterms"@es ;
-    skos:definition "Published edition of the ICC Incoterms rules."@en,
-        "Edición publicada de las reglas Incoterms de la CCI."@es .
 
 sc:OnBoardAtLoadPort a owl:NamedIndividual,
         sc:RiskTransferPoint ;
@@ -269,17 +332,17 @@ sc:OnBoardAtLoadPort a owl:NamedIndividual,
     skos:definition "Cargo risk transfers from seller to buyer when the goods are on board the vessel at the load port"@en,
         "El riesgo de la carga se transfiere del vendedor al comprador cuando los bienes se cargan a bordo del buque en el puerto de carga"@es .
 
+sc:IncotermEdition a owl:Class ;
+    rdfs:label "Incoterm Edition"@en,
+        "Edición de Incoterms"@es ;
+    skos:definition "Published edition of the ICC Incoterms rules."@en,
+        "Edición publicada de las reglas Incoterms de la CCI."@es .
+
 sc:RiskTransferPoint a owl:Class ;
     rdfs:label "Risk Transfer Point"@en,
         "Punto de Transferencia de Riesgo"@es ;
     skos:definition "Point at which risk transfers from a Contractual Role to the other party"@en,
         "Punto en el que se realiza la transferencia de riesgo de un rol contractual a la otra contraparte"@es .
-
-sc:ContractualRole a owl:Class ;
-    rdfs:label "Contractual Role"@en,
-        "Rol Contractual"@es ;
-    skos:definition "Contractual role (buyer or seller) used to allocate Incoterms risk and obligations."@en,
-        "Rol contractual (comprador o vendedor) usado para asignar riesgos y obligaciones Incoterms."@es .
 
 sc:hasIncotermRule a owl:FunctionalProperty,
         owl:ObjectProperty ;
@@ -287,6 +350,7 @@ sc:hasIncotermRule a owl:FunctionalProperty,
         "tiene regla Incoterm"@es ;
     rdfs:domain sc:PhysicalCrudeContract ;
     rdfs:range sc:IncotermRule ;
+    owl:inverseOf sc:isIncotermRuleOf ;
     skos:definition "Links a physical crude contract to its governing Incoterms rule."@en,
         "Vincula un contrato físico de crudo con su regla Incoterms aplicable."@es .
 
@@ -297,11 +361,11 @@ sc:BuyerRole a owl:NamedIndividual,
     skos:definition "Contractual role of the buyer."@en,
         "Rol contractual del comprador."@es .
 
-sc:IncotermRule a owl:Class ;
-    rdfs:label "Incoterm Rule"@en,
-        "Regla Incoterm"@es ;
-    skos:definition "ICC trade rule defining buyer and seller obligations in a sale of goods contract."@en,
-        "Regla comercial de la CCI que define las obligaciones de comprador y vendedor en una compraventa de mercancías."@es .
+sc:ContractualRole a owl:Class ;
+    rdfs:label "Contractual Role"@en,
+        "Rol Contractual"@es ;
+    skos:definition "Contractual role (buyer or seller) used to allocate Incoterms risk and obligations."@en,
+        "Rol contractual (comprador o vendedor) usado para asignar riesgos y obligaciones Incoterms."@es .
 
 sc:SellerRole a owl:NamedIndividual,
         sc:ContractualRole ;
@@ -309,6 +373,12 @@ sc:SellerRole a owl:NamedIndividual,
         "Rol de Vendedor"@es ;
     skos:definition "Contractual role of the seller."@en,
         "Rol contractual del vendedor."@es .
+
+sc:IncotermRule a owl:Class ;
+    rdfs:label "Incoterm Rule"@en,
+        "Regla Incoterm"@es ;
+    skos:definition "ICC trade rule defining buyer and seller obligations in a sale of goods contract."@en,
+        "Regla comercial de la CCI que define las obligaciones de comprador y vendedor en una compraventa de mercancías."@es .
 
 [] a owl:AllDisjointClasses ;
     owl:members ( sc:IncotermRule sc:IncotermEdition sc:ContractualRole sc:PhysicalCrudeContract sc:ContractDocument sc:Party sc:CargoQuantity sc:QuantityUnit sc:RiskTransferPoint ) .

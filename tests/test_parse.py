@@ -6,39 +6,30 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 import pytest
-from rdflib import Graph, Literal, Namespace, URIRef
+from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS, OWL, RDF, RDFS, SKOS
 
-ROOT = Path(__file__).resolve().parent.parent
-ONTOLOGY_DIR = ROOT / "ontology"
-CATALOG_PATH = ONTOLOGY_DIR / "catalog-v001.xml"
-INTEGRATOR_PATH = ONTOLOGY_DIR / "seaborne-crude.ttl"
-ROBOT_BIN = ROOT / "tools" / "robot"
+from conftest import reason_hermit
+from scripts import constants as C
 
-SC = Namespace("https://w3id.org/seaborne-crude#")
+INTEGRATOR_PATH = C.ONTOLOGY_DIR / "seaborne-crude.ttl"
 CC_BY_4_0 = URIRef("https://creativecommons.org/licenses/by/4.0/")
 
 DOMAIN_MODULES = [
-    ONTOLOGY_DIR / name
-    for name in (
-        "core-contract.ttl",
-        "incoterms.ttl",
-        "logistics.ttl",
-        "quality.ttl",
-        "seaborne-crude.ttl",
-    )
+    C.ONTOLOGY_DIR / name
+    for name in (*C.DOMAIN_MODULES, "seaborne-crude.ttl")
 ]
 
-FIRST_PARTY_MODULES = sorted(ONTOLOGY_DIR.glob("*.ttl"))
+FIRST_PARTY_MODULES = sorted(C.ONTOLOGY_DIR.glob("*.ttl"))
 ALL_TTL_FILES = sorted(
     p
-    for base in (ONTOLOGY_DIR, ROOT / "shapes", ROOT / "data")
+    for base in (C.ONTOLOGY_DIR, C.SHAPES_DIR, C.REPO_ROOT / "data")
     if base.exists()
     for p in base.rglob("*.ttl")
 )
 
 
-@pytest.mark.parametrize("ttl_path", ALL_TTL_FILES, ids=lambda p: str(p.relative_to(ROOT)))
+@pytest.mark.parametrize("ttl_path", ALL_TTL_FILES, ids=lambda p: str(p.relative_to(C.REPO_ROOT)))
 def test_turtle_parses(ttl_path: Path) -> None:
     """Every Turtle file under ontology/, shapes/, and data/ must parse cleanly."""
     assert len(ALL_TTL_FILES) >= 8, "Expected at least 7 ontology modules plus cached owl-time.ttl"
@@ -69,35 +60,31 @@ def test_first_party_module_metadata(module_path: Path) -> None:
 
 
 def test_integrator_imports() -> None:
-    """seaborne-crude.ttl must import the 5 active Iteration 1 modules and defer entities.ttl."""
+    """seaborne-crude.ttl must import all active domain modules and alignments."""
     graph = Graph()
     graph.parse(INTEGRATOR_PATH, format="turtle")
 
-    onto = URIRef("https://w3id.org/seaborne-crude")
+    onto = URIRef(C.BASE_IRI)
     imports = set(graph.objects(onto, OWL.imports))
 
     expected_imports = {
-        URIRef("https://w3id.org/seaborne-crude/core-contract"),
-        URIRef("https://w3id.org/seaborne-crude/incoterms"),
-        URIRef("https://w3id.org/seaborne-crude/logistics"),
-        URIRef("https://w3id.org/seaborne-crude/quality"),
-        URIRef("https://w3id.org/seaborne-crude/alignments"),
+        URIRef(f"{C.BASE_IRI}/{Path(mod).stem}")
+        for mod in (*C.DOMAIN_MODULES, "alignments.ttl")
     }
     assert expected_imports.issubset(imports)
-    assert URIRef("https://w3id.org/seaborne-crude/entities") not in imports
 
 
 def test_robot_hermit_reasoner_smoke(tmp_path: Path) -> None:
     """ROBOT with HermiT must load the catalog-resolved integrator ontology and classify cleanly."""
-    assert ROBOT_BIN.exists(), f"ROBOT wrapper not found at {ROBOT_BIN}; run scripts/install_robot.sh"
+    assert C.ROBOT_BIN.exists(), f"ROBOT wrapper not found at {C.ROBOT_BIN}; run scripts/install_robot.sh"
     out_ttl = tmp_path / "inferred.ttl"
 
     result = subprocess.run(
         [
-            str(ROBOT_BIN),
+            str(C.ROBOT_BIN),
             "reason",
             "--catalog",
-            str(CATALOG_PATH),
+            str(C.CATALOG_PATH),
             "--reasoner",
             "hermit",
             "--input",
@@ -125,7 +112,7 @@ def test_bilingual_annotations_complete(module_path: Path) -> None:
     graph = Graph()
     graph.parse(module_path, format="turtle")
 
-    sc_prefix = str(SC)
+    sc_prefix = str(C.SC)
     entity_types = {
         OWL.Class,
         OWL.ObjectProperty,
@@ -164,10 +151,10 @@ def test_bilingual_annotations_complete(module_path: Path) -> None:
 
 def test_offline_imports_mapped_in_catalog() -> None:
     """Every owl:imports across first-party modules must resolve locally via catalog-v001.xml."""
-    tree = ET.parse(CATALOG_PATH)
+    tree = ET.parse(C.CATALOG_PATH)
     ns = {"cat": "urn:oasis:names:tc:entity:xmlns:xml:catalog"}
     catalog_map = {
-        elem.attrib["name"]: ONTOLOGY_DIR / elem.attrib["uri"]
+        elem.attrib["name"]: C.ONTOLOGY_DIR / elem.attrib["uri"]
         for elem in tree.findall(".//cat:uri", ns)
     }
 
@@ -187,77 +174,46 @@ def test_offline_imports_mapped_in_catalog() -> None:
 def test_tbox_satisfiability_and_alignments(tmp_path: Path) -> None:
     """HermiT over seaborne-crude.ttl must find zero unsatisfiable sc: classes and infer external alignments."""
     out_ttl = tmp_path / "tbox_inferred.ttl"
-    result = subprocess.run(
-        [
-            str(ROBOT_BIN),
-            "reason",
-            "--catalog",
-            str(CATALOG_PATH),
-            "--reasoner",
-            "hermit",
-            "--axiom-generators",
-            "SubClass EquivalentClass",
-            "--include-indirect",
-            "true",
-            "--input",
-            str(INTEGRATOR_PATH),
-            "--output",
-            str(out_ttl),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
+    g = reason_hermit(
+        INTEGRATOR_PATH,
+        out_ttl,
+        axiom_generators="SubClass EquivalentClass",
     )
-    assert result.returncode == 0, (
-        f"ROBOT HermiT failed (rc={result.returncode}):\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
-    )
-
-    g = Graph()
-    g.parse(out_ttl, format="turtle")
-
-    sc_prefix = str(SC)
-    unsat = [
-        str(s)
-        for s in set(g.subjects(OWL.equivalentClass, OWL.Nothing))
-        | set(g.subjects(RDFS.subClassOf, OWL.Nothing))
-        if isinstance(s, URIRef) and str(s).startswith(sc_prefix)
-    ]
-    assert unsat == [], f"Unsatisfiable sc: classes found: {unsat}"
 
     expected_alignments = [
-        (SC.CargoQuantity, URIRef("http://qudt.org/schema/qudt/QuantityValue")),
-        (SC.QuantityUnit, URIRef("http://qudt.org/schema/qudt/Unit")),
+        (C.SC.CargoQuantity, URIRef("http://qudt.org/schema/qudt/QuantityValue")),
+        (C.SC.QuantityUnit, URIRef("http://qudt.org/schema/qudt/Unit")),
         (
-            SC.PhysicalCrudeContract,
+            C.SC.PhysicalCrudeContract,
             URIRef("https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/BilateralContract"),
         ),
         (
-            SC.PhysicalCrudeContract,
+            C.SC.PhysicalCrudeContract,
             URIRef("https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/WrittenContract"),
         ),
         (
-            SC.ContractDocument,
+            C.SC.ContractDocument,
             URIRef("https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/ContractDocument"),
         ),
         (
-            SC.IncotermRule,
+            C.SC.IncotermRule,
             URIRef(
                 "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/StandardizedTerms"
             ),
         ),
         (
-            SC.QualitySpecification,
+            C.SC.QualitySpecification,
             URIRef("https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/ContractualElement"),
         ),
         (
-            SC.GuaranteedSpecification,
+            C.SC.GuaranteedSpecification,
             URIRef("https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/ContractualCommitment"),
         ),
         (
-            SC.TypicalSpecification,
+            C.SC.TypicalSpecification,
             URIRef("https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/NonBindingTerm"),
         ),
-        (SC.Party, URIRef("https://www.omg.org/spec/Commons/PartiesAndSituations/Party")),
+        (C.SC.Party, URIRef("https://www.omg.org/spec/Commons/PartiesAndSituations/Party")),
     ]
     for sc_cls, ext_cls in expected_alignments:
         assert (sc_cls, RDFS.subClassOf, ext_cls) in g, (

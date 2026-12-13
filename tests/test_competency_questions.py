@@ -101,3 +101,8 @@ def test_cq14_eia_classification(inferred_all_datasets: Graph) -> None:
         ("SC-2026-F02B", "f02b-cargo", "HeavyCrudeCargo", "SourCrudeCargo"),
         ("SC-2026-F03A", "f03a-cargo", "IntermediateCrudeCargo", "SweetCrudeCargo"),
     ]
+
+def test_cq15_corporate_groups_active_contracts_and_volume(inferred_all_datasets: Graph) -> None:
+    assert _run_cq(inferred_all_datasets, "cq15.rq") == [
+
+    ]
