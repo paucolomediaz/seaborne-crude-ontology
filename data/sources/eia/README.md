@@ -1,6 +1,6 @@
 # EIA-814 Monthly Petroleum Imports Recaps
 
-Extracted and transformed from [company level import data from EIA](https://www.eia.gov/petroleum/imports/companylevel/), comprising 5 files for months June-September 2026. The files comprise petroleum/crude oil imports.
+Extracted and transformed from [company level import data from EIA](https://www.eia.gov/petroleum/imports/companylevel/), comprising 5 files for months May-September 2026. The files comprise petroleum/crude oil imports.
 
 ## Status
 Metadata of the current snapshot extracted from the same website:

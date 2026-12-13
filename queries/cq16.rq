@@ -7,17 +7,21 @@ SELECT
     ?corporateGroup 
     ?period
     ?exposureLevel
+    ?unit
     (SUM(?value) AS ?volume)
 WHERE {
     ?record a sc:CrudeImportMonthlyRecord ;
         sc:importedBy/sc:belongsToCorporateGroup ?corporateGroup ;
         sc:hasOriginCountry ?origin ;
         sc:reportPeriod ?period ;
-        sc:hasImportedQuantity/sc:quantityValue ?value .
+        sc:hasImportedQuantity ?qty .
+
+    ?qty sc:quantityValue ?value ;
+         sc:hasQuantityUnit ?unit .
 
     ?origin a sc:ChokepointExposedOrigin ;
         sc:exposedToChokepoint ref:hormuz-strait ;
         sc:hasChokepointExposureLevel ?exposureLevel .
 }
-GROUP BY ?corporateGroup ?period ?exposureLevel
-ORDER BY ?corporateGroup ?period ?exposureLevel
+GROUP BY ?corporateGroup ?period ?exposureLevel ?unit
+ORDER BY ?corporateGroup ?period ?exposureLevel ?unit
