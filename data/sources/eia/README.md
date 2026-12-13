@@ -37,3 +37,39 @@ The following table is an exact copy of the [explanation of codes table from the
 | `PCOMP_STAT` | Processing Company State Code |
 | `STATE_NAME` | Processing Company State |
 | `PCOMP_PADD` | Processing Company PADD |
+
+## Unique importers
+
+Query unique importers for GLEIF LEI code entity matching and aliases.
+
+```bash
+.venv/bin/python scripts/list_importers.py
+```
+
+### Result
+
+```text
+ARAMCO TRADING AMERICAS LLC
+ATLANTIC TRADING & MARKETING
+BP PRODUCTS NORTH AMERICA INC
+CHEVRON USA INC
+CITGO PETROLEUM CORP
+DEER PARK REFG LIMITED PARTN
+ERGON OIL PURCHASING INC
+EXXONMOBIL OIL CORP
+GLENCORE LTD
+GUNVOR USA LLC
+HUNT CRUDE OIL SUPPLY CO
+MARATHON PETRO SPLY & TRDG LLC
+MARATHON PETROLEUM CO LLC
+MONROE ENERGY LLC
+MOTIVA ENTERPRISES LLC
+PAR HAWAII REFINING LLC
+PAULSBORO REFINING CO LLC
+PHILLIPS 66 CO
+SHELL US TRADING CO
+TRAFIGURA AG
+VALERO MARKETING & SUPPLY CO
+
+Total: 21
+```
