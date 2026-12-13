@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 import pytest
-from rdflib import Graph, Namespace, OWL, RDF, RDFS, URIRef
+from rdflib import Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
 
 from scripts import constants as C
 
@@ -18,7 +18,7 @@ def reason_hermit(
     input_path: Path,
     output_path: Path,
     *,
-    axiom_generators: str = "SubClass EquivalentClass ClassAssertion",
+    axiom_generators: str = "SubClass EquivalentClass ClassAssertion PropertyAssertion",
 ) -> Graph:
     """Run ROBOT HermiT on input_path, assert zero unsatisfiable sc: classes, and return the graph."""
     result = subprocess.run(
@@ -48,6 +48,10 @@ def reason_hermit(
     )
 
     g = Graph().parse(output_path, format="turtle")
+    anon_dt = URIRef("internal:anonymous-constants")
+    for s, p, o in list(g):
+        if isinstance(o, Literal) and o.datatype == anon_dt:
+            g.remove((s, p, o))
     sc_prefix = str(C.SC)
     unsat = [
         str(s)
