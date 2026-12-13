@@ -11,7 +11,7 @@ from scripts.constants import DOMAIN_MODULES
 
 ROOT = Path(__file__).resolve().parent.parent
 ONTOLOGY_DIR = ROOT / "ontology"
-DATA_DIR = ROOT / "data"
+DATA_DIR = ROOT / "data" / "fixtures"
 SHAPES_DIR = ROOT / "shapes"
 QUERIES_DIR = ROOT / "queries"
 CATALOG_PATH = ONTOLOGY_DIR / "catalog-v001.xml"

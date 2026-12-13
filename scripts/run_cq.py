@@ -18,7 +18,7 @@ INFERRED = Path("/tmp/seaborne-crude-inferred.ttl")
 
 if not INFERRED.exists():
     wrap = Graph()
-    for f in sorted((ROOT / "data").glob("*.ttl")):
+    for f in sorted((ROOT / "data" / "fixtures").glob("*.ttl")):
         wrap.parse(f, format="turtle")
     onto = URIRef("https://w3id.org/seaborne-crude/examples/all")
     wrap.add((onto, RDF.type, OWL.Ontology))
