@@ -1,0 +1,23 @@
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+
+# CQ15: What active contracts and aggregated volume does each corporate group hold directly or through subsidiaries?
+PREFIX sc: <https://w3id.org/seaborne-crude#>
+
+SELECT ?corporateGroup ?unit 
+    (COUNT(?contract)) AS ?activeContracts 
+    (SUM(?contractVolume) AS ?aggregatedVolume)
+WHERE {
+    {
+        SELECT DISTINCT ?corporateGroup ?contract ?value ?unit
+        WHERE {
+            ?contract a sc:PhysicalCrudeContract ;
+                (sc:hasBuyer|sc:hasSeller) ?party .
+            ?party sc:belongsToCorporateGroup ?corporateGroup .
+            ?qty sc:quantityValue ?value ;
+                sc:hasQuantityUnit ?unit .
+        }
+    }
+}
+GROUP BY ?corporateGroup ?unit
+ORDER BY ?corporateGroup ?unit
