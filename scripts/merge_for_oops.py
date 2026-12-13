@@ -9,11 +9,10 @@ Writes merged.rdf (webapp/CLI input) and oops-request.xml (REST input).
 import argparse
 from pathlib import Path
 
-from constants import DOMAIN_MODULES
+import constants as C
 
 from rdflib import Graph, Namespace, OWL, RDF, RDFS, SKOS
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
 TIME = Namespace("http://www.w3.org/2006/time#")
 
 parser = argparse.ArgumentParser(
@@ -23,12 +22,12 @@ parser.add_argument("--root", default="ontology", help="Ontology directory (defa
 parser.add_argument("--out", default="build/oops", help="Output directory (default: build/oops)")
 args = parser.parse_args()
 
-ontology_dir = REPO_ROOT / args.root
-out = REPO_ROOT / args.out
+ontology_dir = C.REPO_ROOT / args.root
+out = C.REPO_ROOT / args.out
 out.mkdir(parents=True, exist_ok=True)
 
 g = Graph()
-for mod in DOMAIN_MODULES:
+for mod in C.DOMAIN_MODULES:
     g.parse(ontology_dir / mod, format="turtle")
 
 

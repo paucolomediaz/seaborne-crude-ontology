@@ -2,15 +2,13 @@
 """HermiT EIA classification boundary tests for quality.ttl (CQ14)."""
 
 from pathlib import Path
-import subprocess
 
-from rdflib import Graph, Namespace, OWL, RDF, RDFS, URIRef
+from rdflib import Namespace, RDF
 
-ROOT = Path(__file__).resolve().parent.parent
-CATALOG_PATH = ROOT / "ontology" / "catalog-v001.xml"
-ROBOT_BIN = ROOT / "tools" / "robot"
+from conftest import reason_hermit
+from scripts import constants as C
 
-SC = Namespace("https://w3id.org/seaborne-crude#")
+SC = C.SC
 EX = Namespace("https://example.org/test-quality#")
 
 API_CLASSES = {
@@ -59,42 +57,7 @@ ex:cargo_light_38_1 a sc:Cargo ;
 """
     abox_path.write_text(abox_ttl, encoding="utf-8")
 
-    result = subprocess.run(
-        [
-            str(ROBOT_BIN),
-            "reason",
-            "--catalog",
-            str(CATALOG_PATH),
-            "--reasoner",
-            "hermit",
-            "--axiom-generators",
-            "SubClass EquivalentClass ClassAssertion",
-            "--include-indirect",
-            "true",
-            "--input",
-            str(abox_path),
-            "--output",
-            str(inferred_path),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 0, (
-        f"ROBOT HermiT failed (rc={result.returncode}):\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
-    )
-
-    g = Graph()
-    g.parse(inferred_path, format="turtle")
-
-    # Zero unsatisfiable sc: classes
-    sc_prefix = str(SC)
-    unsat = [
-        cls
-        for cls in g.subjects(RDFS.subClassOf, OWL.Nothing)
-        if isinstance(cls, URIRef) and str(cls).startswith(sc_prefix)
-    ]
-    assert not unsat, f"Unsatisfiable sc: classes found: {unsat}"
+    g = reason_hermit(abox_path, inferred_path)
 
     # API gravity boundary assertions
     expected_api = {

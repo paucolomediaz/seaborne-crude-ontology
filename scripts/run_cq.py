@@ -9,25 +9,24 @@ from pathlib import Path
 import subprocess
 import sys
 
-from constants import DOMAIN_MODULES
+import constants as C
 
 from rdflib import Graph, OWL, RDF, URIRef
 
-ROOT = Path(__file__).resolve().parent.parent
 INFERRED = Path("/tmp/seaborne-crude-inferred.ttl")
 
 if not INFERRED.exists():
     wrap = Graph()
-    for f in sorted((ROOT / "data" / "fixtures").glob("*.ttl")):
+    for f in sorted(C.FIXTURES_DIR.glob("*.ttl")):
         wrap.parse(f, format="turtle")
-    onto = URIRef("https://w3id.org/seaborne-crude/examples/all")
+    onto = URIRef(f"{C.BASE_IRI}/examples/all")
     wrap.add((onto, RDF.type, OWL.Ontology))
-    wrap.add((onto, OWL.imports, URIRef("https://w3id.org/seaborne-crude")))
+    wrap.add((onto, OWL.imports, URIRef(C.BASE_IRI)))
     wrap.serialize("/tmp/seaborne-crude-wrap.ttl", format="turtle")
     subprocess.run(
         [
-            str(ROOT / "tools" / "robot"), "reason",
-            "--catalog", str(ROOT / "ontology" / "catalog-v001.xml"),
+            str(C.ROBOT_BIN), "reason",
+            "--catalog", str(C.CATALOG_PATH),
             "--reasoner", "hermit",
             "--axiom-generators", "SubClass EquivalentClass ClassAssertion",
             "--include-indirect", "true",
@@ -38,8 +37,8 @@ if not INFERRED.exists():
     )
 
 g = Graph().parse(INFERRED, format="turtle")
-for mod in DOMAIN_MODULES:
-    g.parse(ROOT / "ontology" / mod, format="turtle")
+for mod in C.DOMAIN_MODULES:
+    g.parse(C.ONTOLOGY_DIR / mod, format="turtle")
 
 res = g.query(Path(sys.argv[1]).read_text(encoding="utf-8"))
 print(" | ".join(str(v) for v in res.vars))

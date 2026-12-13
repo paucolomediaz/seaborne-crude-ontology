@@ -16,14 +16,15 @@ import shutil
 from pathlib import Path
 from string import Template
 
+import constants as C
 from rdflib import Graph, Namespace, OWL, RDF
 from rdflib.namespace import DCTERMS
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-ONTOLOGY_DIR = REPO_ROOT / "ontology"
+ONTOLOGY_DIR = C.ONTOLOGY_DIR
+REPO_ROOT = C.REPO_ROOT
 TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 VANN = Namespace("http://purl.org/vocab/vann/")
-CANONICAL_IRI = "https://w3id.org/seaborne-crude"
+CANONICAL_IRI = C.BASE_IRI
 
 MODULE_ORDER = [
     "seaborne-crude",
