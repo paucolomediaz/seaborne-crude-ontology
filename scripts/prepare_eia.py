@@ -46,6 +46,39 @@ def main() -> None:
             if r["source"].strip() == "EIA-814"
         }
 
+    rows: list[list[object]] = []
+    seen_ids: set[str] = set()
+    for csv_path in sorted(EIA_DIR.glob("*-26.csv")):
+        with csv_path.open(newline="", encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                country = r["CNTRY_NAME"].strip().upper()
+                if r["PROD_CODE"].strip() != "025" or country == "CANADA":
+                    continue
+                period = r["RPT_PERIOD"].strip()
+                line_num = r["LINE_NUM"].strip()
+                lei = aliases[r["R_S_NAME"].strip()]
+                iso3 = COUNTRY_ISO3[country]
+                record_id = f"{period}-{lei}-{line_num}"
+                if record_id in seen_ids:
+                    raise ValueError(f"Duplicate record_id: {record_id}")
+                seen_ids.add(record_id)
+                rows.append([
+                    record_id,
+                    period,
+                    line_num,
+                    lei,
+                    r["PORT_CODE"].strip(),
+                    r["PORT_CITY"].strip(),
+                    iso3,
+                    country,
+                    round(float(r["QUANTITY"]) * 1000),
+                    r["APIGRAVITY"].strip(),
+                    r["SULFUR"].strip(),
+                    r["PCOMP_RNAM"].strip(),
+                ])
+
+    rows.sort(key=lambda row: row[0])
+
 
 if __name__ == "__main__":
     main()
