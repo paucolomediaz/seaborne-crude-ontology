@@ -236,7 +236,6 @@ sc:belongsToCorporateGroup a owl:ObjectProperty ;
 sc:CorporateGroup a owl:Class ;
     rdfs:label "Corporate Group"@en,
         "Grupo Corporativo"@es ;
-    rdfs:subClassOf sc:Party ;
     skos:definition "Aggregation or group of legal entities that operate under a bigger corporate group or parent company."@en,
         "Agregación o grupo de entidades legales que operan bajo un grupo corporativo más grande o empresa matriz."@es .
 
