@@ -65,15 +65,15 @@ Each dataset is materialized and checked for consistency with ROBOT + HermiT and
 
 ```bash
 tools/robot merge --catalog ontology/catalog-v001.xml \
-  --input ontology/seaborne-crude.ttl --input data/<dataset>.ttl \
+  --input ontology/seaborne-crude.ttl --input data/fixtures/<dataset>.ttl \
   reason --reasoner HermiT --output /tmp/sc-dataset-reasoned.ttl
 ```
 
 | Dataset | Trades | Expected Violations | Actual Violations | Breaches Verified |
 |---|---|---|---|---|
-| `data/f01_fob_spot_compliant.ttl` | 1 (`SC-2026-F01`, FOB Spot) | 0 | **0** | Early NOR and post-laycan `LoadingEvent` excluded |
-| `data/f02_cfr_cif_operational_breaches.ttl` | 2 (`SC-2026-F02A` CFR, `SC-2026-F02B` CIF) | 5 | **5** | `CQ06` (`f02a-vessel-nor`), `CQ08` (`f02b-vessel-nomination`), `CQ10`/`CQ11`/`CQ12` (`f02b-cargo`); `f02a` Recap notice override and typical-only deviation pass |
-| `data/f03_dap_term_outturn_dwt.ttl` | 2 (`SC-2026-F03A` DAP Term, `SC-2026-F03B` DAP Spot) | 4 | **4** | `CQ10` outturn + `CQ19` direct MT (`f03a-cargo`), `CQ10` unit mismatch + `CQ19` bbl fallback (`f03b-cargo`); prompt deal `f03a` excluded from `CQ08` |
+| `data/fixtures/f01_fob_spot_compliant.ttl` | 1 (`SC-2026-F01`, FOB Spot) | 0 | **0** | Early NOR and post-laycan `LoadingEvent` excluded |
+| `data/fixtures/f02_cfr_cif_operational_breaches.ttl` | 2 (`SC-2026-F02A` CFR, `SC-2026-F02B` CIF) | 5 | **5** | `CQ06` (`f02a-vessel-nor`), `CQ08` (`f02b-vessel-nomination`), `CQ10`/`CQ11`/`CQ12` (`f02b-cargo`); `f02a` Recap notice override and typical-only deviation pass |
+| `data/fixtures/f03_dap_term_outturn_dwt.ttl` | 2 (`SC-2026-F03A` DAP Term, `SC-2026-F03B` DAP Spot) | 4 | **4** | `CQ10` outturn + `CQ19` direct MT (`f03a-cargo`), `CQ10` unit mismatch + `CQ19` bbl fallback (`f03b-cargo`); prompt deal `f03a` excluded from `CQ08` |
 
 ---
 
