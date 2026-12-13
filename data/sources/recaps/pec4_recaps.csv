@@ -1,1 +1,3 @@
 contract_id,contract_type,contract_date,buyer_lei,seller_lei,incoterm,quantity_value,quantity_unit,cargo_id,load_port_code,load_port_name,origin_iso3,discharge_port_code,discharge_port_name
+SC-2026-P01,SpotContract,2026-07-10,RFQ25ZOUVHCC81R42J71,213800KMNWBPZQNTNY04,FOB,1000000.0,Barrel,p01-cargo,KWMAA,Mina Al Ahmadi,KWT,USHOU,Houston
+SC-2026-P02,SpotContract,2026-08-10,YX52P86PXMLYDOTUQ225,549300ELPV6VPSGOP498,FOB,1250000.5,Barrel,p02-cargo,KWMAA,Mina Al Ahmadi,KWT,USSEL,Houston
