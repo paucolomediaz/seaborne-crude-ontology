@@ -4,6 +4,8 @@
 from collections import deque
 import csv
 import json
+from pathlib import Path
+import re
 import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -32,22 +34,38 @@ def _get(url: str) -> dict | None:
             raise
     return None
 
-def main() -> None:
-    # reads unique LEIs from ALIASES_CSV
-    seed_leis: list[str] = []
 
-    alias_csv = ALIASES_CSV.open(newline="", encoding="utf-8-sig")
-    
-    for row in csv.DictReader(alias_csv):
-        if row["lei"]:
-            seed_leis.append(row["lei"])
-        else:
-            raise Exception(f"Missing LEI in row: {row}")
+def _parent_lei(rec: dict, lei: str, rel: str) -> str:
+    """Follow a GLEIF L2 parent relationship link if present, ignoring self-loops."""
+    url = rec["data"].get("relationships", {}).get(rel, {}).get("links", {}).get("lei-record")
+    parent = (_get(url) or {}).get("data", {}).get("id", "") if url else ""
+    return "" if parent == lei else parent
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def _write_csv(path: Path, header: list[str], rows: list[list[str]]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(header)
+        writer.writerows(rows)
+
+
+def main() -> None:
+    with ALIASES_CSV.open(newline="", encoding="utf-8-sig") as f:
+        raw_leis = []
+        for row in csv.DictReader(f):
+            lei = row["lei"].strip()
+            if not lei:
+                raise ValueError(f"Missing LEI in row: {row}")
+            raw_leis.append(lei)
+    seed_leis = list(dict.fromkeys(raw_leis))
     print(f"Found {len(seed_leis)} unique LEIs.")
 
-    # BFS across L1 + L2
-    queue, seen = deque(dict.fromkeys(seed_leis)), set()
-    l1: dict[str, dict[str, str]] = {}
+    queue, seen = deque(seed_leis), set()
+    l1: dict[str, tuple[str, str, str]] = {}
     l2: dict[str, tuple[str, str]] = {}
 
     while queue:
@@ -60,26 +78,43 @@ def main() -> None:
         if not rec:
             continue
         ent = rec["data"]["attributes"]["entity"]
-        l1[lei] = {
-            "lei": lei,
-            "legal_name": ent["legalName"]["name"],
-            "jurisdiction": ent.get("jurisdiction", ""),
-            "entity_status": ent.get("status", ""),
-        }
+        l1[lei] = (
+            ent["legalName"]["name"],
+            ent.get("jurisdiction", ""),
+            ent.get("status", ""),
+        )
 
-        direct_rec = _get(f"{GLEIF_API}/{lei}/direct-parent")
-        ultimate_rec = _get(f"{GLEIF_API}/{lei}/ultimate-parent")
-        direct = direct_rec["data"]["id"] if direct_rec else ""
-        ultimate = ultimate_rec["data"]["id"] if ultimate_rec else ""
-
-        if (direct and direct != lei) or (ultimate and ultimate != lei):
+        direct = _parent_lei(rec, lei, "direct-parent")
+        ultimate = _parent_lei(rec, lei, "ultimate-parent")
+        if direct or ultimate:
             l2[lei] = (direct, ultimate)
             for parent_lei in (direct, ultimate):
                 if parent_lei and parent_lei not in seen:
                     queue.append(parent_lei)
 
     print(f"Fetched {len(l1)} L1 entities and {len(l2)} L2 parent links.")
-    
+
+    GLEIF_DIR.mkdir(parents=True, exist_ok=True)
+    l1_rows = [
+        [lei, name, jur, status, "" if lei in l2 else _slug(name), "" if lei in l2 else name]
+        for lei, (name, jur, status) in sorted(l1.items())
+    ]
+    _write_csv(
+        GLEIF_DIR / "gleif_l1.csv",
+        ["lei", "legal_name", "jurisdiction", "entity_status", "corporate_group_slug", "corporate_group_name"],
+        l1_rows,
+    )
+    _write_csv(
+        GLEIF_DIR / "gleif_l2.csv",
+        ["child_lei", "direct_parent_lei", "ultimate_parent_lei"],
+        [[child, direct, ultimate] for child, (direct, ultimate) in sorted(l2.items())],
+    )
+
+    roots = [(lei, name) for lei, (name, _, _) in sorted(l1.items()) if lei not in l2]
+    print(f"Wrote gleif_l1.csv ({len(l1_rows)} rows), gleif_l2.csv ({len(l2)} rows), {len(roots)} root groups:")
+    for root_lei, name in roots:
+        print(f"  - {root_lei}: {name}")
+
 
 if __name__ == "__main__":
     main()
