@@ -1,6 +1,7 @@
 # MIT License — Copyright (c) 2026 Pau Colomé
 """End-to-end SPARQL competency question tests over HermiT-materialized F01-F03."""
 
+from tests.conftest import inferred_all_datasets
 from rdflib import Graph, URIRef
 
 from conftest import QUERIES_DIR
@@ -100,4 +101,9 @@ def test_cq14_eia_classification(inferred_all_datasets: Graph) -> None:
         ("SC-2026-F02A", "f02a-cargo", "IntermediateCrudeCargo", "SourCrudeCargo"),
         ("SC-2026-F02B", "f02b-cargo", "HeavyCrudeCargo", "SourCrudeCargo"),
         ("SC-2026-F03A", "f03a-cargo", "IntermediateCrudeCargo", "SweetCrudeCargo"),
+    ]
+
+def test_c15_corporate_groups_active_contracts_and_volume(inferred_all_datasets: Graph) -> None:
+    assert _run_cq(inferred_all_datasets, "cq15.rq") == [
+
     ]
