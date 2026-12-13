@@ -78,6 +78,25 @@ def main() -> None:
                 ])
 
     rows.sort(key=lambda row: row[0])
+    OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
+    header = [
+        "record_id", "rpt_period", "line_num", "importer_lei",
+        "port_code", "port_city", "country_iso3", "country_name",
+        "quantity_bbl", "api_gravity", "sulfur", "pcomp_name",
+    ]
+    with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(header)
+        writer.writerows(rows)
+
+    importers = {r[3] for r in rows}
+    countries = {r[6] for r in rows}
+    hormuz = [r for r in rows if r[6] in HORMUZ_ISO3]
+    print(
+        f"Wrote {OUT_CSV.relative_to(C.REPO_ROOT)}: {len(rows)} rows, "
+        f"{len(importers)} importers, {len(countries)} countries, "
+        f"{len(hormuz)} Hormuz rows ({sum(r[8] for r in hormuz):,} bbl)."
+    )
 
 
 if __name__ == "__main__":
