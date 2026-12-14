@@ -19,3 +19,9 @@ Morph-KGC is an engine that constructs RDF knowledge graphs from heterogeneous d
 - Transformation functions with RML-FNML, including Python user-defined functions.
 - **Optimized** to materialize large knowledge graphs.
 
+## YARRRML
+YARRRML is a human-readable text-based representation for declarative Linked Data generation rules. It is a subset of YAML, a widely used data serialization language designed to be human-friendly.
+It can be used to represent R2RML, RML, and SPARQL-Generate rules.
+
+### Running YARRRML mappings
+`mappings/` ships with latest version of the YARRRML parser.
