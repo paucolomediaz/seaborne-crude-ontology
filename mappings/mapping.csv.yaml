@@ -9,7 +9,11 @@ mappings:
     sources:
       - access: data/sources/aliases/entity_aliases.csv
         referenceFormulation: csv
-    s: https://w3id.org/seaborne-crude#LegalEntity
+    s: entity:$(lei)
+    po:
+      - [a, sc:LegalEntity]
+      - [sc:leiCode, $(lei), xsd:string]
+      - [sc:knownAlias, $(raw_name), xsd:string]
   eia:
     sources:
       - access: data/sources/eia/may-26.csv
