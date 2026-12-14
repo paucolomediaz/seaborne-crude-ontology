@@ -1,27 +1,44 @@
 # Mappings
 
-RML mappings that materialize the CSV data sources into RDF Turtle graphs using [Morph-KGC](https://morph-kgc.readthedocs.io/).
+[YARRRML](https://rml.io/yarrrml/) / RML mappings that materialize the CSV data sources into RDF N-Quads (`build/kg/knowledge-graph.nq`) using [Morph-KGC](https://morph-kgc.readthedocs.io/). Morph-KGC parses `.yaml` / `.yml` / `.yarrrml` files natively in Python, so no external YARRRML parser (Node.js) is required.
 
-| Mapping | Source CSV(s) | Target Graph |
-| --- | --- | --- |
-| `gleif.rml.ttl` | `data/sources/gleif/gleif_l1.csv`, `gleif_l2.csv` | `G_GLEIF` |
-| `aliases.rml.ttl` | `data/sources/aliases/entity_aliases.csv` | `G_GLEIF` |
-| `eia.rml.ttl` | `build/staging/eia_seaborne_crude.csv` | `G_EIA` |
-| `recaps.rml.ttl` | `data/sources/recaps/pec4_recaps.csv` | `G_RECAPS` |
+| Mapping | Source CSV(s) | Target Graph | Status |
+| --- | --- | --- | --- |
+| `aliases.yaml` | `data/sources/aliases/entity_aliases.csv` | `https://w3id.org/seaborne-crude/graph/gleif` (`G_GLEIF`) | Active |
+| `gleif.yaml` | `data/sources/gleif/gleif_l1.csv`, `gleif_l2.csv` | `https://w3id.org/seaborne-crude/graph/gleif` (`G_GLEIF`) | Planned |
+| `eia.yaml` | `build/staging/eia_seaborne_crude.csv` | `https://w3id.org/seaborne-crude/graph/eia` (`G_EIA`) | Planned |
+| `recaps.yaml` | `data/sources/recaps/pec4_recaps.csv` | `https://w3id.org/seaborne-crude/graph/recaps` (`G_RECAPS`) | Planned |
 
-Configured via `config.ini` and executed by `scripts/materialize_kg.py`.
+Configured via [config.ini](config.ini) and executed by [scripts/materialize_kg.py](../scripts/materialize_kg.py).
 
-## Morph-KGC
+## Mappings
+Morph-KGC models YARRRML mappings in `mappings.csv.yaml`. [Followed example from the library for CSV](https://github.com/morph-kgc/morph-kgc/tree/85933595633297adb91c93761699b0f455291f4f/examples/csv).
 
-Morph-KGC is an engine that constructs RDF knowledge graphs from heterogeneous data sources with the R2RML and RML mapping languages:
-- User-friendly mappings with [YARRRML](https://rml.io/yarrrml/).
-- RML views over tabular data sources like CSV or hierarchical JSON.
-- Transformation functions with RML-FNML, including Python user-defined functions.
-- **Optimized** to materialize large knowledge graphs.
+## Reproducing materialization
 
-## YARRRML
-YARRRML is a human-readable text-based representation for declarative Linked Data generation rules. It is a subset of YAML, a widely used data serialization language designed to be human-friendly.
-It can be used to represent R2RML, RML, and SPARQL-Generate rules.
+1. Install Python dependencies (from the repository root):
 
-### Running YARRRML mappings
-`mappings/` ships with latest version of the YARRRML parser.
+   ```bash
+   uv sync
+   ```
+
+2. Stage any derived inputs (when running EIA mappings):
+
+   ```bash
+   uv run python scripts/prepare_eia.py
+   ```
+
+3. Materialize the knowledge graph:
+
+   ```bash
+   uv run python scripts/materialize_kg.py
+   ```
+
+   Or invoke Morph-KGC directly from the repository root:
+
+   ```bash
+   uv run python -m morph_kgc mappings/config.ini
+   ```
+
+Both commands read [config.ini](config.ini) and write N-Quads to `build/kg/knowledge-graph.nq`. 
+Note that Morph-KGC requires YARRRML mapping files to be local files and resolves relative paths in `config.ini` and `sources` from the repository root (handled automatically by `scripts/materialize_kg.py`).

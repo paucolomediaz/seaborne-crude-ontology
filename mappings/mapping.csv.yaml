@@ -1,0 +1,8 @@
+prefixes:
+  sc: https://w3id.org/seaborne-crude#
+  entity: https://w3id.org/seaborne-crude/entity/
+  scg: https://w3id.org/seaborne-crude/graph/
+  xsd: http://www.w3.org/2001/XMLSchema#
+
+mappings:
+  aliases
