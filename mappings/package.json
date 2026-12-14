@@ -1,15 +1,11 @@
 {
   "name": "mappings",
   "version": "1.0.0",
+  "private": true,
   "description": "RML mappings for raw sources of data of seaborne-crude ontology",
   "license": "MIT",
   "author": "pcolomed@uoc.edu",
-  "type": "commonjs",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "dependencies": {
+  "devDependencies": {
     "@rmlio/yarrrml-parser": "^1.12.2"
   }
 }
