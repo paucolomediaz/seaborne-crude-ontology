@@ -16,16 +16,15 @@ mappings:
       - [sc:knownAlias, $(raw_name), xsd:string]
   eia:
     sources:
-      - access: data/sources/eia/may-26.csv
+      - access: build/staging/eia_seaborne_crude.csv
         referenceFormulation: csv
-      - access: data/sources/eia/june-26.csv
-        referenceFormulation: csv
-      - access: data/sources/eia/july-26.csv
-        referenceFormulation: csv
-      - access: data/sources/eia/aug-26.csv
-        referenceFormulation: csv
-      - access: data/sources/eia/sep-26.csv
-        referenceFormulation: csv
+    s: entity:$(record_id)
+    po:
+      - [a, sc:CrudeImportMonthlyRecord]
+      - [sc:reportPeriod, $(rpt_period), xsd:date]
+      - [sc:importLineNumber, $(line_num), xsd:integer]
+      - [sc:importedBy, entity:$(importer_lei)~iri]
+      - [sc:hasEntryPort, port:us-$(port_code)~iri]
   gleif:
     sources:
       - access: data/sources/gleif/gleif_l1.csv
