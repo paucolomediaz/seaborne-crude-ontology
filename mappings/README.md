@@ -15,7 +15,7 @@ Configured via `config.ini` and executed by `scripts/materialize_kg.py`.
 
 Morph-KGC is an engine that constructs RDF knowledge graphs from heterogeneous data sources with the R2RML and RML mapping languages:
 - User-friendly mappings with [YARRRML](https://rml.io/yarrrml/).
-- RML views over tabular data sources and JSON files like CSV, JSON.
+- RML views over tabular data sources like CSV or hierarchical JSON.
 - Transformation functions with RML-FNML, including Python user-defined functions.
 - **Optimized** to materialize large knowledge graphs.
 
