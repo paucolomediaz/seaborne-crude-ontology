@@ -5,4 +5,30 @@ prefixes:
   xsd: http://www.w3.org/2001/XMLSchema#
 
 mappings:
-  aliases
+  aliases:
+    sources:
+      - access: data/sources/aliases/entity_aliases.csv
+        referenceFormulation: csv
+    s: https://w3id.org/seaborne-crude#LegalEntity
+  eia:
+    sources:
+      - access: data/sources/eia/may-26.csv
+        referenceFormulation: csv
+      - access: data/sources/eia/june-26.csv
+        referenceFormulation: csv
+      - access: data/sources/eia/july-26.csv
+        referenceFormulation: csv
+      - access: data/sources/eia/aug-26.csv
+        referenceFormulation: csv
+      - access: data/sources/eia/sep-26.csv
+        referenceFormulation: csv
+  gleif:
+    sources:
+      - access: data/sources/gleif/gleif_l1.csv
+        referenceFormulation: csv
+      - access: data/sources/gleif/gleif_l2.csv
+        referenceFormulation: csv
+  recaps:
+    sources:
+      - access: data/sources/recaps/pec4_recaps.csv
+        referenceFormulation: csv
