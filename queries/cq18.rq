@@ -1,35 +1,27 @@
-# What active sea-transit risk and import volume does each corporate group hold on cargoes from chokepoint-exposed origins?
+# CQ18: What active sea-transit risk does each corporate group hold on cargoes from chokepoint-exposed origins?
 PREFIX ref: <https://w3id.org/seaborne-crude/reference#>
 PREFIX sc: <https://w3id.org/seaborne-crude#>
 
-SELECT ?corporateGroup ?cargo ?risk ?contractQty
+SELECT ?corporateGroup ?chokepoint ?unit
+       (COUNT(DISTINCT ?contract) AS ?riskContracts)
+       (SUM(?contractVol) AS ?activeRiskVolume)
 WHERE {
-    # disjunction of risk bearer on type of contract
     {
         ?contract a sc:BuyerTransitRiskContract ;
-            sc:hasBuyer ?riskBearer ;
+                  sc:hasBuyer ?riskBearer .
     }
-    UNIOPTIONAL
+    UNION
     {
         ?contract a sc:SellerTransitRiskContract ;
-            sc:hasSeller ?riskBearer ;
+                  sc:hasSeller ?riskBearer .
     }
-
     ?riskBearer sc:belongsToCorporateGroup ?corporateGroup .
-
-    ?contract sc:hasCargo ?cargo ;
-        sc:hasLoadedQuantity ?contractQty ;
-        sc:hasLoadPort ?loadPort .
-
-    ?cargo sc:hasOriginCountry|sc:hasLoadPort/sc:hasOriginCountry ?origin .
-
+    ?contract sc:hasCargo/sc:hasOriginCountry ?origin ;
+              sc:hasContractedQuantity ?qty .
     ?origin a sc:ChokepointExposedOrigin ;
-        sc:exposedToChokepoint ?chokepoint .
-
-    ?contractQty 
-        sc:quantityValue ?importVol ;
-        sc:hasQuantityUnit ?qtyUnit .
-
-    SUM(?importVol) AS ?eiaImportVolume .
+            sc:exposedToChokepoint ?chokepoint .
+    ?qty sc:quantityValue ?contractVol ;
+         sc:hasQuantityUnit ?unit .
 }
-GROUP BY ?corporateGroup ?chokepoint ?qtyUnit
+GROUP BY ?corporateGroup ?chokepoint ?unit
+ORDER BY ?corporateGroup ?chokepoint ?unit
