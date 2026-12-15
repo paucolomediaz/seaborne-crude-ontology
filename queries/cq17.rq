@@ -1,8 +1,3 @@
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
 PREFIX ref: <https://w3id.org/seaborne-crude/reference#>
 PREFIX sc: <https://w3id.org/seaborne-crude#>
 # Which contracts were executed between entities belonging to the same corporate group?
