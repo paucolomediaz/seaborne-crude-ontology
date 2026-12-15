@@ -11,6 +11,7 @@ ONTOLOGY_DIR: Final[Path] = REPO_ROOT / "ontology"
 CATALOG_PATH: Final[Path] = ONTOLOGY_DIR / "catalog-v001.xml"
 SHAPES_DIR: Final[Path] = REPO_ROOT / "shapes"
 FIXTURES_DIR: Final[Path] = REPO_ROOT / "data" / "fixtures"
+REFERENCE_DIR: Final[Path] = REPO_ROOT / "data" / "reference"
 ROBOT_BIN: Final[Path] = REPO_ROOT / "tools" / "robot"
 
 BASE_IRI: Final[str] = "https://w3id.org/seaborne-crude"

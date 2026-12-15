@@ -17,7 +17,12 @@ from rdflib import Graph, Literal, OWL, RDF, URIRef
 
 def _cache_digest() -> str:
     h = hashlib.sha256()
-    for p in (*sorted(C.ONTOLOGY_DIR.glob("*.ttl")), C.CATALOG_PATH, *sorted(C.FIXTURES_DIR.glob("*.ttl"))):
+    for p in (
+        *sorted(C.ONTOLOGY_DIR.glob("*.ttl")),
+        C.CATALOG_PATH,
+        *sorted(C.FIXTURES_DIR.glob("*.ttl")),
+        *sorted(C.REFERENCE_DIR.glob("*.ttl")),
+    ):
         h.update(p.read_bytes())
     return h.hexdigest()[:12]
 
@@ -26,7 +31,7 @@ INFERRED = Path(f"/tmp/seaborne-crude-inferred-{_cache_digest()}.ttl")
 
 if not INFERRED.exists():
     wrap = Graph()
-    for f in sorted(C.FIXTURES_DIR.glob("*.ttl")):
+    for f in (*sorted(C.FIXTURES_DIR.glob("*.ttl")), *sorted(C.REFERENCE_DIR.glob("*.ttl"))):
         wrap.parse(f, format="turtle")
     onto = URIRef(f"{C.BASE_IRI}/examples/all")
     wrap.add((onto, RDF.type, OWL.Ontology))
