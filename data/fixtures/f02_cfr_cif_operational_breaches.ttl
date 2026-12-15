@@ -1,9 +1,24 @@
 @prefix ex: <https://w3id.org/seaborne-crude/examples#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ref: <https://w3id.org/seaborne-crude/reference#> .
 @prefix sc: <https://w3id.org/seaborne-crude#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix time: <http://www.w3.org/2006/time#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:f02-import-kwt a sc:CrudeImportMonthlyRecord ;
+    rdfs:label "EIA-814 Import Record - Kuwait (2026-07)"@en ;
+    sc:hasImportedQuantity ex:f02-import-kwt-qty ;
+    sc:hasOriginCountry ref:country-KWT ;
+    sc:importedBy ex:f02a-buyer ;
+    sc:reportPeriod "2026-07-31"^^xsd:date .
+
+ex:f02-import-sau a sc:CrudeImportMonthlyRecord ;
+    rdfs:label "EIA-814 Import Record - Saudi Arabia (2026-07)"@en ;
+    sc:hasImportedQuantity ex:f02-import-sau-qty ;
+    sc:hasOriginCountry ref:country-SAU ;
+    sc:importedBy ex:f02b-buyer ;
+    sc:reportPeriod "2026-07-31"^^xsd:date .
 
 ex:f02a-cfr-spot-contract a sc:SpotContract ;
     rdfs:label "CFR Spot Contract SC-2026-F02A"@en ;
@@ -56,8 +71,18 @@ ex:f02b-vessel-nor a sc:NoticeOfReadiness ;
     sc:eventDate "2026-08-15"^^xsd:date ;
     sc:forCargo ex:f02b-cargo .
 
-ex:f02a-buyer a sc:Party ;
-    rdfs:label "Levante Refining SA"@en .
+ex:f02-corporate-group a sc:CorporateGroup ;
+    rdfs:label "Mediterranean Refining Group"@en .
+
+ex:f02-import-kwt-qty a sc:CargoQuantity ;
+    rdfs:label "Imported Volume - Kuwait (2026-07)"@en ;
+    sc:hasQuantityUnit sc:Barrel ;
+    sc:quantityValue 450000.0 .
+
+ex:f02-import-sau-qty a sc:CargoQuantity ;
+    rdfs:label "Imported Volume - Saudi Arabia (2026-07)"@en ;
+    sc:hasQuantityUnit sc:Barrel ;
+    sc:quantityValue 600000.0 .
 
 ex:f02a-contracted-qty a sc:CargoQuantity ;
     rdfs:label "Contracted Parcel SC-2026-F02A"@en ;
@@ -113,9 +138,6 @@ ex:f02a-typ-spec a sc:TypicalSpecification ;
     sc:typicalAPIGravity 32.5 ;
     sc:typicalSulfurContent 1.10 .
 
-ex:f02b-buyer a sc:Party ;
-    rdfs:label "Adriatic Refining SpA"@en .
-
 ex:f02b-contracted-qty a sc:CargoQuantity ;
     rdfs:label "Contracted Parcel SC-2026-F02B"@en ;
     sc:hasQuantityUnit sc:Barrel ;
@@ -166,9 +188,17 @@ ex:f02a-suez-vessel a sc:Vessel ;
     rdfs:label "MT Aegean Horizon"@en ;
     sc:deadweightTonnage 156400.0 .
 
+ex:f02b-buyer a sc:Party ;
+    rdfs:label "Adriatic Refining SpA"@en ;
+    sc:hasDirectParent ex:f02a-buyer .
+
 ex:f02b-vlcc-vessel a sc:Vessel ;
     rdfs:label "MT Al-Rawdah"@en ;
     sc:deadweightTonnage 308500.0 .
+
+ex:f02a-buyer a sc:Party ;
+    rdfs:label "Levante Refining SA"@en ;
+    sc:belongsToCorporateGroup ex:f02-corporate-group .
 
 ex:f02a-cargo a sc:Cargo ;
     rdfs:label "Basrah Medium Cargo"@en ;
@@ -177,6 +207,7 @@ ex:f02a-cargo a sc:Cargo ;
     sc:hasLaycan ex:f02a-laycan ;
     sc:hasLoadPort ex:f02a-iqbsr-port ;
     sc:hasLoadedQuantity ex:f02a-loaded-qty ;
+    sc:hasOriginCountry ref:country-IRQ ;
     sc:measuredAPIGravity 31.0 ;
     sc:measuredSulfurContent 1.45 .
 
@@ -187,6 +218,7 @@ ex:f02b-cargo a sc:Cargo ;
     sc:hasLaycan ex:f02b-laycan ;
     sc:hasLoadPort ex:f02b-sarta-port ;
     sc:hasLoadedQuantity ex:f02b-loaded-qty ;
+    sc:hasOriginCountry ref:country-SAU ;
     sc:measuredAPIGravity 21.5 ;
     sc:measuredSulfurContent 2.10 .
 
