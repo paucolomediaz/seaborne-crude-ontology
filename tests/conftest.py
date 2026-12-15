@@ -110,4 +110,8 @@ def inferred_f03(tmp_path_factory: pytest.TempPathFactory) -> Graph:
 @pytest.fixture(scope="session")
 def inferred_all_datasets(tmp_path_factory: pytest.TempPathFactory) -> Graph:
     tmp = tmp_path_factory.mktemp("hermit_all")
-    return _materialize(sorted(C.FIXTURES_DIR.glob("*.ttl")), tmp, "all")
+    data_files = [
+        *sorted(C.FIXTURES_DIR.glob("*.ttl")),
+        *sorted(C.REFERENCE_DIR.glob("*.ttl")),
+    ]
+    return _materialize(data_files, tmp, "all")
