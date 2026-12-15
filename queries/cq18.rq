@@ -1,0 +1,45 @@
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+# What active sea-transit risk and import volume does each corporate group hold on cargoes from chokepoint-exposed origins?
+PREFIX ref: <https://w3id.org/seaborne-crude/reference#>
+PREFIX sc: <https://w3id.org/seaborne-crude#>
+
+SELECT ?corporateGroup ?cargo ?risk ?contractQty
+WHERE {
+    # disjunction of risk bearer on type of contract
+    {
+        ?contract a sc:BuyerTransitRiskContract ;
+            sc:hasBuyer ?riskBearer ;
+    }
+    UNIOPTIONAL
+    {
+        ?contract a sc:SellerTransitRiskContract ;
+            sc:hasSeller ?riskBearer ;
+    }
+
+    ?riskBearer sc:belongsToCorporateGroup ?corporateGroup .
+
+    ?contract sc:hasCargo ?cargo ;
+        sc:hasLoadedQuantity ?contractQty ;
+        sc:hasLoadPort ?loadPort .
+
+    ?cargo sc:hasOriginCountry|sc:hasLoadPort/sc:hasOriginCountry ?origin .
+
+    ?origin a sc:ChokepointExposedOrigin ;
+        sc:exposedToChokepoint ?chokepoint .
+
+    ?contractQty sc:quantityValue ?contractVol .
+}
+GROUP BY ?corporateGroup ?cargo
