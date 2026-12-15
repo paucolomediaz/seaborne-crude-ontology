@@ -10,7 +10,9 @@ WHERE {
 
     ?sellerEntity sc:belongsToCorporateGroup ?sellerCorporateGroup .
     ?buyerEntity sc:belongsToCorporateGroup ?buyerCorporateGroup .
-    
-    FILTER(?sellerEntity != ?buyerEntity)
+
+    FILTER(?sellerEntity != ?buyerEntity && ?sellerCorporateGroup = ?buyerCorporateGroup)
+
+    BIND(?sellerCorporateGroup AS ?corporateGroup)
 }
-GROUP BY ?corporateGroup
+ORDER BY ?corporateGroup ?contract
