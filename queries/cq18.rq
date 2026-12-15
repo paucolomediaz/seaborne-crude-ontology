@@ -1,17 +1,3 @@
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
-PREFIX sc: <https://schema.org/>
 # What active sea-transit risk and import volume does each corporate group hold on cargoes from chokepoint-exposed origins?
 PREFIX ref: <https://w3id.org/seaborne-crude/reference#>
 PREFIX sc: <https://w3id.org/seaborne-crude#>
@@ -40,6 +26,10 @@ WHERE {
     ?origin a sc:ChokepointExposedOrigin ;
         sc:exposedToChokepoint ?chokepoint .
 
-    ?contractQty sc:quantityValue ?contractVol .
+    ?contractQty 
+        sc:quantityValue ?importVol ;
+        sc:hasQuantityUnit ?qtyUnit .
+
+    SUM(?importVol) AS ?eiaImportVolume .
 }
-GROUP BY ?corporateGroup ?cargo
+GROUP BY ?corporateGroup ?chokepoint ?qtyUnit
