@@ -104,11 +104,26 @@ def test_cq14_eia_classification(inferred_all_datasets: Graph) -> None:
 
 def test_cq15_corporate_groups_active_contracts_and_volume(inferred_all_datasets: Graph) -> None:
     assert _run_cq(inferred_all_datasets, "cq15.rq") == [
+        ("f02-corporate-group", "Barrel", "2", "3000000.0"),
         ("f03-corporate-group", "Barrel", "1", "950000.0"),
-        ("f03-corporate-group", "MetricTonne", "1", "130000.0")
+        ("f03-corporate-group", "MetricTonne", "1", "130000.0"),
     ]
+
+
+def test_cq16_hormuz_exposed_imports(inferred_all_datasets: Graph) -> None:
+    assert _run_cq(inferred_all_datasets, "cq16.rq") == [
+        ("f02-corporate-group", "2026-07-31", "ExclusiveExposure", "Barrel", "450000.0"),
+        ("f02-corporate-group", "2026-07-31", "PartialExposure", "Barrel", "600000.0"),
+    ]
+
 
 def test_cq17_contracts_entities_same_corporate_group(inferred_all_datasets: Graph) -> None:
     assert _run_cq(inferred_all_datasets, "cq17.rq") == [
-        ("f03-corporate-group", "f03a-dap-term-contract", "f03a-seller", "f03a-buyer")
+        ("f03-corporate-group", "f03a-dap-term-contract", "f03a-seller", "f03a-buyer"),
+    ]
+
+
+def test_cq18_active_sea_transit_risk_chokepoint_origins(inferred_all_datasets: Graph) -> None:
+    assert _run_cq(inferred_all_datasets, "cq18.rq") == [
+        ("f02-corporate-group", "hormuz-strait", "Barrel", "2", "3000000.0"),
     ]
