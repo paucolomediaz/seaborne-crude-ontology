@@ -1,0 +1,14 @@
+PREFIX sc: <https://schema.org/>
+PREFIX sc: <https://schema.org/>
+PREFIX ref: <https://w3id.org/seaborne-crude/reference#>
+PREFIX sc: <https://w3id.org/seaborne-crude#>
+# Which contracts were executed between entities belonging to the same corporate group?
+
+SELECT ?corporateGroup ?contract ?sellerEntity ?buyerEntity
+WHERE {
+    ?contract a sc:PhysicalCrudeContract ;
+        sc:hasSeller/sc: ?sellerParty ;
+
+
+}
+GROUP BY ?corporateGroup
