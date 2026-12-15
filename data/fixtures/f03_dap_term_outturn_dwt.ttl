@@ -56,7 +56,8 @@ ex:f03b-vessel-nor a sc:NoticeOfReadiness ;
     sc:forCargo ex:f03b-cargo .
 
 ex:f03a-buyer a sc:Party ;
-    rdfs:label "Provence Refining SAS"@en .
+    rdfs:label "Provence Refining SAS"@en ;
+    sc:belongsToCorporateGroup ex:f03-corporate-group .
 
 ex:f03a-contracted-qty a sc:CargoQuantity ;
     rdfs:label "Contracted Parcel SC-2026-F03A"@en ;
@@ -101,7 +102,8 @@ ex:f03a-recap-2 a sc:DealRecap ;
     rdfs:label "Term Allocation Recap Q3-2"@en .
 
 ex:f03a-seller a sc:Party ;
-    rdfs:label "Caspian Export Trading AG"@en .
+    rdfs:label "Caspian Export Trading AG"@en ;
+    sc:belongsToCorporateGroup ex:f03-corporate-group .
 
 ex:f03a-trcey-port a sc:Port ;
     rdfs:label "Ceyhan"@en ;
@@ -145,7 +147,8 @@ ex:f03b-recap a sc:DealRecap ;
     rdfs:label "Deal Recap SC-2026-F03B"@en .
 
 ex:f03b-seller a sc:Party ;
-    rdfs:label "Permian Seaborne Exports LLC"@en .
+    rdfs:label "Permian Seaborne Exports LLC"@en ;
+    sc:belongsToCorporateGroup ex:f03-corporate-group .
 
 ex:f03b-ushou-port a sc:Port ;
     rdfs:label "Houston"@en ;
@@ -158,6 +161,9 @@ ex:f03a-afra-vessel a sc:Vessel ;
 ex:f03b-afra-vessel a sc:Vessel ;
     rdfs:label "MT Biscay Spirit"@en ;
     sc:deadweightTonnage 108200.0 .
+
+ex:f03-corporate-group a sc:CorporateGroup ;
+    rdfs:label "Oil Trading International LLC"@en .
 
 ex:f03a-cargo a sc:Cargo ;
     rdfs:label "Azeri Light Cargo"@en ;
