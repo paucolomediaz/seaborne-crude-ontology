@@ -1,6 +1,6 @@
 PREFIX ref: <https://w3id.org/seaborne-crude/reference#>
 PREFIX sc: <https://w3id.org/seaborne-crude#>
-# Which corporate groups imported seaborne crude from Strait of Hormuz-exposed origins in a given period, and in what volume?
+# CQ16: Which corporate groups imported seaborne crude from Strait of Hormuz-exposed origins in a given period, and in what volume?
 # Note: we treat partial or full exposure to the strait of Hormuz as affected, given the question is ambiguous and does not specify the level.
 
 SELECT 
