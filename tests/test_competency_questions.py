@@ -104,5 +104,11 @@ def test_cq14_eia_classification(inferred_all_datasets: Graph) -> None:
 
 def test_cq15_corporate_groups_active_contracts_and_volume(inferred_all_datasets: Graph) -> None:
     assert _run_cq(inferred_all_datasets, "cq15.rq") == [
+        ("f03-corporate-group", "Barrel", "1", "950000.0"),
+        ("f03-corporate-group", "MetricTonne", "1", "130000.0")
+    ]
 
+def test_cq17_contracts_entities_same_corporate_group(inferred_all_datasets: Graph) -> None:
+    assert _run_cq(inferred_all_datasets, "cq17.rq") == [
+        ("f03a-dap-term-contract", "f03a-seller", "f03a-buyer")
     ]
