@@ -8,6 +8,7 @@ import constants as C
 EIA_DIR = C.REPO_ROOT / "data/sources/eia"
 ALIASES_CSV = C.REPO_ROOT / "data/sources/aliases/entity_aliases.csv"
 OUT_CSV = C.REPO_ROOT / "build/staging/eia_seaborne_crude.csv"
+PORT_CROSSWALK_CSV = C.REPO_ROOT / "data/sources/ports/eia_port_crosswalk.csv"
 
 COUNTRY_ISO3 = {
     "ALGERIA": "DZA",
@@ -46,6 +47,9 @@ def main() -> None:
             if r["source"].strip() == "EIA-814"
         }
 
+    with PORT_CROSSWALK_CSV.open(newline="", encoding="utf-8") as f:
+        port_keys = {r["eia_code"].strip(): r["unlocode"].strip() for r in csv.DictReader(f)}
+
     rows: list[list[object]] = []
     seen_ids: set[str] = set()
     for csv_path in sorted(EIA_DIR.glob("*-26.csv")):
@@ -56,6 +60,7 @@ def main() -> None:
                     continue
                 period = r["RPT_PERIOD"].strip()
                 line_num = r["LINE_NUM"].strip()
+                port_code = r["PORT_CODE"].strip()
                 lei = aliases[r["R_S_NAME"].strip()]
                 iso3 = COUNTRY_ISO3[country]
                 record_id = f"{period}-{lei}-{line_num}"
@@ -67,7 +72,7 @@ def main() -> None:
                     period,
                     line_num,
                     lei,
-                    r["PORT_CODE"].strip(),
+                    port_code,
                     r["PORT_CITY"].strip(),
                     iso3,
                     country,
@@ -75,6 +80,8 @@ def main() -> None:
                     r["APIGRAVITY"].strip(),
                     r["SULFUR"].strip(),
                     r["PCOMP_RNAM"].strip(),
+                    # unlocode where crosswalked, else eia-<code> so ports stay distinct
+                    port_keys.get(port_code, f"eia-{port_code}"),
                 ])
 
     rows.sort(key=lambda row: row[0])
@@ -82,7 +89,7 @@ def main() -> None:
     header = [
         "record_id", "rpt_period", "line_num", "importer_lei",
         "port_code", "port_city", "country_iso3", "country_name",
-        "quantity_bbl", "api_gravity", "sulfur", "pcomp_name",
+        "quantity_bbl", "api_gravity", "sulfur", "pcomp_name", "port_key",
     ]
     with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
