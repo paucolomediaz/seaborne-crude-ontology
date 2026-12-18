@@ -25,12 +25,19 @@ mappings:
       - [sc:importLineNumber, $(line_num), xsd:integer]
       - [sc:importedBy, entity:$(importer_lei)~iri]
       - [sc:hasEntryPort, port:us-$(port_code)~iri]
+      - [sc:hasOriginCountry, ref:country-$(country_iso3)~iri]
+      - [sc:hasImportedQuantity, entity:$(record_id)-qty~iri]
+      - [sc:importAPIGravity, $(api_gravity), xsd:decimal]
+      - [sc:importSulfurContent, $(sulfur), xsd:decimal]
   gleif:
     sources:
       - access: data/sources/gleif/gleif_l1.csv
         referenceFormulation: csv
       - access: data/sources/gleif/gleif_l2.csv
         referenceFormulation: csv
+    s: entity:$(importer_lei)
+    po:
+      - []
   recaps:
     sources:
       - access: data/sources/recaps/pec4_recaps.csv
