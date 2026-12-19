@@ -5,6 +5,7 @@ prefixes:
   rdfs: http://www.w3.org/2000/01/rdf-schema#
   skos: http://www.w3.org/2004/02/skos/core#
   port: https://w3id.org/seaborne-crude/port/
+  group: https://w3id.org/seaborne-crude/group/
   ref: https://w3id.org/seaborne-crude/reference#
 
 mappings:
@@ -58,12 +59,34 @@ mappings:
       - [a, sc:Port]
       - [rdfs:label, $(port_city)]
       - [skos:altLabel, $(port_key)]
-  gleif:
+  gleif_l1:
     sources:
       - access: data/sources/gleif/gleif_l1.csv
         referenceFormulation: csv
+    s: entity:$(lei)
+    po:
+      - [a, sc:LegalEntity]
+      - [sc:jurisdiction, $(jurisdiction), xsd:string]
+      - [sc:leiCode, $(lei), xsd:string]
+      - [sc:legalName, $(legal_name), xsd:string]
+      - [sc:entityStatus, $(entity_status), xsd:string]
+      - [sc:belongsToCorporateGroup, group:$(corporate_group_slug)~iri]
+  gleif_group:
+    sources:
+      - access: data/sources/gleif/gleif_l1.csv
+        referenceFormulation: csv
+    s: group:$(corporate_group_slug)
+    po:
+      - [a, sc:CorporateGroup]
+      - [rdfs:label, $(corporate_group_name)]
+  gleif_l2:
+    sources:
       - access: data/sources/gleif/gleif_l2.csv
         referenceFormulation: csv
+    s: entity:$(child_lei)
+    po:
+      - [sc:hasDirectParent, entity:$(direct_parent_lei)~iri]
+      - [sc:hasUltimateParent, entity:$(ultimate_parent_lei)~iri]
   recaps:
     sources:
       - access: data/sources/recaps/pec4_recaps.csv
