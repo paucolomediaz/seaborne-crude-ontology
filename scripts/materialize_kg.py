@@ -63,8 +63,12 @@ def main(argv: list[str] | None = None) -> None:
 
     dataset, output_path = materialize_kg(args.config)
     named_graphs = [g.identifier for g in dataset.graphs() if len(g) > 0]
+    try:
+        shown = output_path.relative_to(C.REPO_ROOT)
+    except ValueError:
+        shown = output_path.resolve()
     print(
-        f"Wrote {output_path.relative_to(C.REPO_ROOT)}: "
+        f"Wrote {shown}: "
         f"{len(dataset)} quads across {len(named_graphs)} graph(s)."
     )
 

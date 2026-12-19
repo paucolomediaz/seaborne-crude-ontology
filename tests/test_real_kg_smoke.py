@@ -12,6 +12,7 @@ from rdflib import Graph
 from conftest import QUERIES_DIR
 import constants as C
 from materialize_kg import materialize_kg
+from prepare_eia import main as prepare_eia
 from reason_kg import reason_kg
 
 pytestmark = pytest.mark.slow
@@ -23,6 +24,7 @@ def _rows(graph: Graph, filename: str) -> set[tuple[str, ...]]:
 
 
 def test_real_kg_pipeline() -> None:
+    prepare_eia()
     materialize_kg()
     g = reason_kg()
 

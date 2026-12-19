@@ -29,7 +29,7 @@ OWL 2 DL ontology for seaborne-traded physical crude oil, with SHACL shapes, SPA
 
 - Physical trading with Incoterms FOB, CIF, CFR and DAP.
 - Crude oil as the commodity.
-- U.S. imports reported to the EIA, using the monthly EIA-814 reports for June–September 2026.
+- U.S. imports reported to the EIA, using the monthly EIA-814 reports for May–September 2026.
 
 ### Out of scope
 
