@@ -18,7 +18,7 @@ mappings:
       - [a, sc:LegalEntity]
       - [sc:leiCode, $(lei), xsd:string]
       - [sc:knownAlias, $(raw_name), xsd:string]
-  eia:
+  eia_record:
     sources:
       - access: build/staging/eia_seaborne_crude.csv
         referenceFormulation: csv
@@ -33,6 +33,15 @@ mappings:
       - [sc:hasImportedQuantity, entity:$(record_id)-qty~iri]
       - [sc:importAPIGravity, $(api_gravity), xsd:decimal]
       - [sc:importSulfurContent, $(sulfur), xsd:decimal]
+  eia_cargo:
+    sources:
+      - access: build/staging/eia_seaborne_crude.csv
+        referenceFormulation: csv
+    s: entity:$(record_id)-cargo
+    po:
+      - [a, sc:Cargo]
+      - [sc:measuredSulfurContent, $(sulfur), xsd:decimal]
+      - [sc:measuredAPIGravity, $(api_gravity), xsd:decimal]
   eia_qty:
     sources:
       - access: build/staging/eia_seaborne_crude.csv
