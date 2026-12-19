@@ -29,15 +29,21 @@ mappings:
       - [sc:hasImportedQuantity, entity:$(record_id)-qty~iri]
       - [sc:importAPIGravity, $(api_gravity), xsd:decimal]
       - [sc:importSulfurContent, $(sulfur), xsd:decimal]
+  eia_qty:
+    sources:
+      - access: build/staging/eia_seaborne_crude.csv
+        referenceFormulation: csv
+    s: entity:$(record_id)-qty
+    po: 
+      - [a, sc:CargoQuantity]
+      - [sc:hasQuantityUnit, unit:BBL]
+      - [sc:quantityValue, $(quantity_bbl), xsd:decimal]
   gleif:
     sources:
       - access: data/sources/gleif/gleif_l1.csv
         referenceFormulation: csv
       - access: data/sources/gleif/gleif_l2.csv
         referenceFormulation: csv
-    s: entity:$(importer_lei)
-    po:
-      - []
   recaps:
     sources:
       - access: data/sources/recaps/pec4_recaps.csv
