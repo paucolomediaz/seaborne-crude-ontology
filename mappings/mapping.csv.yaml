@@ -87,7 +87,36 @@ mappings:
     po:
       - [sc:hasDirectParent, entity:$(direct_parent_lei)~iri]
       - [sc:hasUltimateParent, entity:$(ultimate_parent_lei)~iri]
-  recaps:
+  recap_contract:
     sources:
       - access: data/sources/recaps/pec4_recaps.csv
         referenceFormulation: csv
+    s: entity:$(contract_id)
+    po:
+      - [a, sc:$(contract_type)]
+      - [sc:contractId, $(contract_id), xsd:string]
+      - [sc:contractDate, $(contract_date), xsd:date]
+      - [sc:hasBuyer, entity:$(buyer_lei)~iri]
+      - [sc:hasSeller, entity:$(seller_lei)~iri]
+      - [sc:hasIncotermRule, sc:$(incoterm)~iri]
+      - [sc:hasContractedQuantity, entity:$(contract_id)-qty~iri]
+      - [sc:hasCargo, entity:$(cargo_id)~iri]
+  recap_qty:
+    sources:
+      - access: data/sources/recaps/pec4_recaps.csv
+        referenceFormulation: csv
+    s: entity:$(cargo_id)
+    po:
+      - [a, sc:CargoQuantity]
+      - [sc:hasQuantityUnit, sc:$(quantity_unit)~iri]
+      - [sc:quantityValue, $(quantity_value), xsd:decimal]
+  recap_cargo:
+    sources:
+      - access: data/sources/recaps/pec4_recaps.csv
+        referenceFormulation: csv
+    s: entity:$(cargo_id)
+    po:
+      - [a, sc:Cargo]
+      - [sc:hasLoadPort, port:$(load_port_code)~iri]
+      - [sc:hasDiscargePort, port:$(discharge_port_code)~iri]
+      - [sc:hasOriginCountry, ref:country-$(origin_iso3)~iri]
