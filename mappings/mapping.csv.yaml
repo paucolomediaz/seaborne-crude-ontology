@@ -58,7 +58,16 @@ mappings:
     po:
       - [a, sc:Port]
       - [rdfs:label, $(port_city)]
-      - [skos:altLabel, $(port_key)]
+      - [skos:altLabel, $(port_key), xsd:string]
+  eia_port_crosswalk:
+    sources:
+      - access: data/sources/ports/eia_port_crosswalk.csv
+        referenceFormulation: csv
+    s: entity:$(unlocode)
+    po:
+      - [a, sc:Port]
+      - [rdfs:label, $(eia_city)]
+      - [skos:altLabel, $(unlocode), xsd:string]
   gleif_l1:
     sources:
       - access: data/sources/gleif/gleif_l1.csv
