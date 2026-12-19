@@ -14,6 +14,10 @@ FIXTURES_DIR: Final[Path] = REPO_ROOT / "data" / "fixtures"
 REFERENCE_DIR: Final[Path] = REPO_ROOT / "data" / "reference"
 ROBOT_BIN: Final[Path] = REPO_ROOT / "tools" / "robot"
 
+# exclude CANADA imports (pipelines)
+CANADA_CODE: Final[str] = "025"
+CANADA_NAME: Final[str] = "CANADA"
+
 BASE_IRI: Final[str] = "https://w3id.org/seaborne-crude"
 SC: Final[Namespace] = Namespace(f"{BASE_IRI}#")
 

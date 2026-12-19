@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Filter non-Canada EIA-814 crude imports (PROD_CODE = 025) and stage for RML."""
+"""
+Filter non-Canada EIA-814 crude imports (PROD_CODE = 025) and stage for RML.
+
+Canada is filtered due to 85% of the volume travelling through crude oil pipelines, which is explicitly out of scope and excluded from the study.
+"""
 
 import csv
 
