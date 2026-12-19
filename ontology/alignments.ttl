@@ -87,8 +87,8 @@ sc:leiCode skos:exactMatch gleif-l1:LEI .
     dcterms:title "Seaborne-Traded Crude Oil Ontology: External Alignments Module"@en,
         "Ontología de Comercio Marítimo de Crudo: Módulo de Alineamientos Externos"@es ;
     rdfs:comment "Lightweight soft IRI alignments without owl:imports, including verified GLEIF Base/L1/L2 alignments via SKOS match and rdfs:seeAlso annotations to preserve OWL 2 DL compatibility."@en ;
-    owl:versionIRI <https://w3id.org/seaborne-crude/alignments/0.1.0> ;
-    owl:versionInfo "0.1.0" .
+    owl:versionIRI <https://w3id.org/seaborne-crude/alignments/0.2.0> ;
+    owl:versionInfo "0.2.0" .
 
 qudt:QuantityValue a owl:Class .
 

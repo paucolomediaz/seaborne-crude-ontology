@@ -103,8 +103,8 @@ sc:reportPeriod a owl:DatatypeProperty,
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:title "Seaborne-Traded Crude Oil Ontology: Entities Module"@en,
         "Ontología de Comercio Marítimo de Crudo: Módulo de Entidades"@es ;
-    owl:versionIRI <https://w3id.org/seaborne-crude/entities/0.1.0> ;
-    owl:versionInfo "0.1.0" .
+    owl:versionIRI <https://w3id.org/seaborne-crude/entities/0.2.0> ;
+    owl:versionInfo "0.2.0" .
 
 sc:hasDirectParent a owl:FunctionalProperty,
         owl:ObjectProperty ;

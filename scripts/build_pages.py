@@ -87,7 +87,7 @@ def _extract_module_info(ttl_path: Path) -> tuple[Graph, dict[str, str]]:
     return graph, {
         "name": ttl_path.stem,
         "iri": str(ont_iri or f"https://w3id.org/seaborne-crude/{ttl_path.stem}"),
-        "version": _first(OWL.versionInfo, "0.1.0"),
+        "version": _first(OWL.versionInfo, "0.2.0"),
         "version_iri": _first(OWL.versionIRI),
         "title_en": titles.get("en", titles.get("", ttl_path.stem)),
         "title_es": titles.get("es", ""),

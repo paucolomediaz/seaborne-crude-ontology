@@ -77,8 +77,8 @@ sc:laycanStartDate a owl:DatatypeProperty,
     dcterms:title "Seaborne-Traded Crude Oil Ontology — Logistics & Laycan Module"@en,
         "Ontología de Comercio Marítimo de Crudo — Módulo de Logística y Laycan"@es ;
     owl:imports <http://www.w3.org/2006/time> ;
-    owl:versionIRI <https://w3id.org/seaborne-crude/logistics/0.1.0> ;
-    owl:versionInfo "0.1.0" .
+    owl:versionIRI <https://w3id.org/seaborne-crude/logistics/0.2.0> ;
+    owl:versionInfo "0.2.0" .
 
 sc:Aframax a owl:Class ;
     rdfs:label "Aframax"@en,
