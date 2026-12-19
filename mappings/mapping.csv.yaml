@@ -1,7 +1,6 @@
 prefixes:
   sc: https://w3id.org/seaborne-crude#
   entity: https://w3id.org/seaborne-crude/entity/
-  scg: https://w3id.org/seaborne-crude/graph/
   xsd: http://www.w3.org/2001/XMLSchema#
   rdfs: http://www.w3.org/2000/01/rdf-schema#
   skos: http://www.w3.org/2004/02/skos/core#
@@ -31,8 +30,7 @@ mappings:
       - [sc:hasEntryPort, port:$(port_key)~iri]
       - [sc:hasOriginCountry, ref:country-$(country_iso3)~iri]
       - [sc:hasImportedQuantity, entity:$(record_id)-qty~iri]
-      - [sc:importAPIGravity, $(api_gravity), xsd:decimal]
-      - [sc:importSulfurContent, $(sulfur), xsd:decimal]
+      - [sc:hasImportedCargo, entity:$(record_id)-cargo~iri]
   eia_cargo:
     sources:
       - access: build/staging/eia_seaborne_crude.csv

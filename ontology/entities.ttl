@@ -25,14 +25,14 @@ sc:entityStatus a owl:DatatypeProperty,
     skos:definition "Operational status of a legal entity in GLEIF L1 (e.g., ACTIVE)."@en,
         "Estado operativo de una entidad legal en GLEIF L1 (por ejemplo, ACTIVE)."@es .
 
-sc:importAPIGravity a owl:DatatypeProperty,
-        owl:FunctionalProperty ;
-    rdfs:label "import API gravity"@en,
-        "gravedad API de importación"@es ;
+sc:hasImportedCargo a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has imported cargo"@en,
+        "tiene carga importada"@es ;
     rdfs:domain sc:CrudeImportMonthlyRecord ;
-    rdfs:range xsd:decimal ;
-    skos:definition "API gravity reported for an EIA-814 crude import monthly record."@en,
-        "Gravedad API reportada para un registro mensual de importación de crudo EIA-814."@es .
+    rdfs:range sc:Cargo ;
+    skos:definition "Links a crude import monthly record to the cargo whose reported quality (API gravity, sulfur) it describes."@en,
+        "Vincula un registro mensual de importación de crudo con la carga cuya calidad reportada (gravedad API, azufre) describe."@es .
 
 sc:importLineNumber a owl:DatatypeProperty,
         owl:FunctionalProperty ;
@@ -42,15 +42,6 @@ sc:importLineNumber a owl:DatatypeProperty,
     rdfs:range xsd:integer ;
     skos:definition "Line number assigned by the importer of record in the EIA-814 monthly report."@en,
         "Número de línea asignado por el importador registrado en el reporte mensual EIA-814."@es .
-
-sc:importSulfurContent a owl:DatatypeProperty,
-        owl:FunctionalProperty ;
-    rdfs:label "import sulfur content"@en,
-        "contenido de azufre de importación"@es ;
-    rdfs:domain sc:CrudeImportMonthlyRecord ;
-    rdfs:range xsd:decimal ;
-    skos:definition "Sulfur weight percentage reported for an EIA-814 crude import monthly record."@en,
-        "Porcentaje en peso de azufre reportado para un registro mensual de importación de crudo EIA-814."@es .
 
 sc:jurisdiction a owl:DatatypeProperty,
         owl:FunctionalProperty ;
