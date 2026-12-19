@@ -109,12 +109,12 @@ mappings:
       - [sc:hasSeller, entity:$(seller_lei)~iri]
       - [sc:hasIncotermRule, sc:$(incoterm)~iri]
       - [sc:hasContractedQuantity, entity:$(contract_id)-qty~iri]
-      - [sc:hasCargo, entity:$(cargo_id)~iri]
+      - [sc:hasCargo, entity:$(contract_id)-cargo~iri]
   recap_qty:
     sources:
       - access: data/sources/recaps/pec4_recaps.csv
         referenceFormulation: csv
-    s: entity:$(cargo_id)-qty
+    s: entity:$(contract_id)-qty
     po:
       - [a, sc:CargoQuantity]
       - [sc:hasQuantityUnit, sc:$(quantity_unit)~iri]
@@ -123,7 +123,7 @@ mappings:
     sources:
       - access: data/sources/recaps/pec4_recaps.csv
         referenceFormulation: csv
-    s: entity:$(cargo_id)
+    s: entity:$(contract_id)-cargo
     po:
       - [a, sc:Cargo]
       - [sc:hasLoadPort, port:$(load_port_code)~iri]
