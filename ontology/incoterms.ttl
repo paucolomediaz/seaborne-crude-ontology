@@ -95,8 +95,8 @@ sc:SellerVesselNominationContract a owl:Class ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:title "Seaborne-Traded Crude Oil Ontology: Incoterms Module"@en,
         "Ontología de Comercio Marítimo de Crudo: Módulo de Incoterms"@es ;
-    owl:versionIRI <https://w3id.org/seaborne-crude/incoterms/0.1.0> ;
-    owl:versionInfo "0.1.0" .
+    owl:versionIRI <https://w3id.org/seaborne-crude/incoterms/0.2.0> ;
+    owl:versionInfo "0.2.0" .
 
 sc:CFR a owl:NamedIndividual,
         sc:IncotermRule ;

@@ -72,8 +72,8 @@ sc:quantityValue a owl:DatatypeProperty,
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:title "Seaborne-Traded Crude Oil Ontology: Core Contract Module"@en,
         "Ontología de Comercio Marítimo de Crudo: Módulo Central de Contratos"@es ;
-    owl:versionIRI <https://w3id.org/seaborne-crude/core-contract/0.1.0> ;
-    owl:versionInfo "0.1.0" .
+    owl:versionIRI <https://w3id.org/seaborne-crude/core-contract/0.2.0> ;
+    owl:versionInfo "0.2.0" .
 
 sc:Barrel a owl:NamedIndividual,
         sc:QuantityUnit ;
