@@ -10,7 +10,7 @@ WHERE {
         SELECT DISTINCT ?corporateGroup ?contract ?value ?unit
         WHERE {
             ?contract a sc:PhysicalCrudeContract ;
-                      (sc:hasBuyer|sc:hasSeller) ?party ;
+                      sc:hasBuyer|sc:hasSeller ?party ;
                       sc:hasContractedQuantity ?qty .
             ?party sc:belongsToCorporateGroup ?corporateGroup .
             ?qty sc:quantityValue ?value ;
