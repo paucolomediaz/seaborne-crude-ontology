@@ -31,8 +31,8 @@ sc:hasImportedCargo a owl:FunctionalProperty,
         "tiene carga importada"@es ;
     rdfs:domain sc:CrudeImportMonthlyRecord ;
     rdfs:range sc:Cargo ;
-    skos:definition "Links a crude import monthly record to the cargo whose reported quality (API gravity, sulfur) it describes."@en,
-        "Vincula un registro mensual de importación de crudo con la carga cuya calidad reportada (gravedad API, azufre) describe."@es .
+    skos:definition "Links a crude import monthly record to the cargo whose reported quality (API gravity and sulfur) it describes."@en,
+        "Vincula un registro mensual de importación de crudo con la carga cuya calidad reportada (gravedad API y azufre) describe."@es .
 
 sc:importLineNumber a owl:DatatypeProperty,
         owl:FunctionalProperty ;
