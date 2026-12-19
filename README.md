@@ -9,7 +9,7 @@
 
 OWL 2 DL ontology for seaborne-traded physical crude oil, with SHACL shapes, SPARQL competency questions and a pipeline that builds a knowledge graph from real data: EIA-814 company-level imports, GLEIF legal entity records and contract recaps.
 
-**Documentation:** <https://paucolomediaz.github.io/seaborne-crude-ontology/>
+**Documentation:** <https://paucolomediaz.github.io/seaborne-crude-ontology/><br/>
 **Namespace:** `https://w3id.org/seaborne-crude#` (prefix `sc:`)
 
 ## Contents
