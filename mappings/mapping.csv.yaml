@@ -3,6 +3,10 @@ prefixes:
   entity: https://w3id.org/seaborne-crude/entity/
   scg: https://w3id.org/seaborne-crude/graph/
   xsd: http://www.w3.org/2001/XMLSchema#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  skos: http://www.w3.org/2004/02/skos/core#
+  port: https://w3id.org/seaborne-crude/port/
+  ref: https://w3id.org/seaborne-crude/reference#
 
 mappings:
   aliases:
@@ -24,7 +28,7 @@ mappings:
       - [sc:reportPeriod, $(rpt_period), xsd:date]
       - [sc:importLineNumber, $(line_num), xsd:integer]
       - [sc:importedBy, entity:$(importer_lei)~iri]
-      - [sc:hasEntryPort, port:us-$(port_code)~iri]
+      - [sc:hasEntryPort, port:$(port_key)~iri]
       - [sc:hasOriginCountry, ref:country-$(country_iso3)~iri]
       - [sc:hasImportedQuantity, entity:$(record_id)-qty~iri]
       - [sc:importAPIGravity, $(api_gravity), xsd:decimal]
@@ -36,8 +40,17 @@ mappings:
     s: entity:$(record_id)-qty
     po: 
       - [a, sc:CargoQuantity]
-      - [sc:hasQuantityUnit, unit:BBL]
+      - [sc:hasQuantityUnit, sc:Barrel~iri]
       - [sc:quantityValue, $(quantity_bbl), xsd:decimal]
+  eia_port:
+    sources:
+      - access: build/staging/eia_seaborne_crude.csv
+        referenceFormulation: csv
+    s: port:$(port_key)
+    po:
+      - [a, sc:Port]
+      - [rdfs:label, $(port_city)]
+      - [skos:altLabel, $(port_key)]
   gleif:
     sources:
       - access: data/sources/gleif/gleif_l1.csv
