@@ -172,6 +172,39 @@ tbody tr:last-child td {
   font-family: var(--font-sans);
   font-size: 0.875rem;
 }
+.fmt-note { color: var(--muted); font-size: 0.8125rem; }
+
+h3 {
+  margin: 2rem 0 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.term {
+  padding: 0.75rem 0 0.25rem;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 1rem;
+}
+.term:target {
+  background: var(--surface-code);
+  outline: 2px solid var(--link);
+  outline-offset: 0.35rem;
+}
+.term h4 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.term-link { text-decoration: none; }
+.term-kind {
+  margin-left: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.term-label { margin-bottom: 0.35rem; font-style: italic; }
 
 footer {
   margin-top: 3rem;
