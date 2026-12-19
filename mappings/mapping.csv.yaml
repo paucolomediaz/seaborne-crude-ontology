@@ -63,7 +63,7 @@ mappings:
     sources:
       - access: data/sources/ports/eia_port_crosswalk.csv
         referenceFormulation: csv
-    s: entity:$(unlocode)
+    s: port:$(unlocode)
     po:
       - [a, sc:Port]
       - [rdfs:label, $(eia_city)]
@@ -114,7 +114,7 @@ mappings:
     sources:
       - access: data/sources/recaps/pec4_recaps.csv
         referenceFormulation: csv
-    s: entity:$(cargo_id)
+    s: entity:$(cargo_id)-qty
     po:
       - [a, sc:CargoQuantity]
       - [sc:hasQuantityUnit, sc:$(quantity_unit)~iri]
@@ -127,13 +127,13 @@ mappings:
     po:
       - [a, sc:Cargo]
       - [sc:hasLoadPort, port:$(load_port_code)~iri]
-      - [sc:hasDiscargePort, port:$(discharge_port_code)~iri]
+      - [sc:hasDischargePort, port:$(discharge_port_code)~iri]
       - [sc:hasOriginCountry, ref:country-$(origin_iso3)~iri]
   recap_load_port:
     sources:
       - access: data/sources/recaps/pec4_recaps.csv
         referenceFormulation: csv
-    s: entity:$(load_port_code)
+    s: port:$(load_port_code)
     po:
       - [a, sc:Port]
       - [rdfs:label, $(load_port_name), xsd:string]
@@ -141,7 +141,7 @@ mappings:
     sources:
       - access: data/sources/recaps/pec4_recaps.csv
         referenceFormulation: csv
-    s: entity:$(discharge_port_code)
+    s: port:$(discharge_port_code)
     po:
       - [a, sc:Port]
       - [rdfs:label, $(discharge_port_name), xsd:string]
