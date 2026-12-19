@@ -9,25 +9,39 @@
 
 OWL 2 DL ontology for seaborne-traded physical crude oil, with SHACL shapes, SPARQL competency questions and a pipeline that builds a knowledge graph from real data: EIA-814 company-level imports, GLEIF legal entity records and contract recaps.
 
-https://paucolomediaz.github.io/seaborne-crude-ontology/
+**Documentation:** <https://paucolomediaz.github.io/seaborne-crude-ontology/>
+**Namespace:** `https://w3id.org/seaborne-crude#` (prefix `sc:`)
 
-## In scope
-- Physical trading with Incoterms FOB, CIF, CFR and DAP
-- Crude commodity
-- U.S. Imports through EIA agency and monthly EIA-814 reports comprising June-September 2026.
+## Contents
 
-## Out of scope
-- Other 7 Incoterms
-- Other commodities
-- Canadian oil imports to the U.S. due to 85% of volume carried through pipelines (excluded by code `025` in `scripts/prepare_eia.py`)
+- [Scope](#scope)
+- [What it answers](#what-it-answers)
+- [Architecture](#architecture)
+- [Setup](#setup)
+- [Usage](#usage)
+- [Results](#results)
+- [Known limitations](#known-limitations)
+- [License](#license)
 
-Namespace: `https://w3id.org/seaborne-crude#` (prefix `sc:`)
+## Scope
+
+### In scope
+
+- Physical trading with Incoterms FOB, CIF, CFR and DAP.
+- Crude oil as the commodity.
+- U.S. imports reported to the EIA, using the monthly EIA-814 reports for June–September 2026.
+
+### Out of scope
+
+- The other 7 Incoterms.
+- Other commodities.
+- Canadian oil imports to the U.S., because 85% of the volume moves through pipelines (excluded by code `025` in `scripts/prepare_eia.py`).
 
 ## What it answers
 
 The ontology models contracts, Incoterms, cargoes, ports, vessels, quality specifications, legal entities and corporate groups. Nineteen competency questions (`queries/`, `shapes/`) define its scope. Examples:
 
-| Scope | CQs covering |
+| Question | CQs covering |
 | --- | --- |
 | *Which contracts put sea-transit risk on the buyer, and which on the seller?* | CQ01, CQ05 |
 | *Which corporate groups hold active contracts, and in what volume?* | CQ15 |
@@ -38,7 +52,7 @@ The full list is in [docs/competency_questions.md](docs/competency_questions.md)
 ## Architecture
 
 | Layer | Files |
-|---|---|
+| --- | --- |
 | T-Box (6 modules, hub-only `owl:imports`) | `ontology/seaborne-crude.ttl` imports `core-contract`, `incoterms`, `logistics`, `quality`, `entities`, `alignments` |
 | Validation | `shapes/*.ttl` (SHACL and SHACL-SPARQL) |
 | Reference data | `data/reference/chokepoints.ttl` |
