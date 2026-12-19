@@ -8,6 +8,7 @@ These constitute ~76% of all U.S. crude imports, so including them would introdu
 
 import csv
 from pathlib import Path
+import constants as C
 
 EIA_DIR = Path(__file__).resolve().parent.parent / "data" / "sources" / "eia"
 
@@ -15,7 +16,7 @@ names = set()
 for csv_path in sorted(EIA_DIR.glob("*-26.csv")):
     with csv_path.open(newline="", encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
-            if row["PROD_CODE"].strip() == "025" and row["CNTRY_NAME"].strip().upper() != "CANADA":
+            if row["PROD_CODE"].strip() == C.CANADA_CODE and row["CNTRY_NAME"].strip().upper() != C.CANADA_NAME:
                 names.add(row["R_S_NAME"].strip())
 
 for name in sorted(names):
