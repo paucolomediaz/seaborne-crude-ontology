@@ -120,3 +120,19 @@ mappings:
       - [sc:hasLoadPort, port:$(load_port_code)~iri]
       - [sc:hasDiscargePort, port:$(discharge_port_code)~iri]
       - [sc:hasOriginCountry, ref:country-$(origin_iso3)~iri]
+  recap_load_port:
+    sources:
+      - access: data/sources/recaps/pec4_recaps.csv
+        referenceFormulation: csv
+    s: entity:$(load_port_code)
+    po:
+      - [a, sc:Port]
+      - [rdfs:label, $(load_port_name), xsd:string]
+  recap_discharge_port:
+    sources:
+      - access: data/sources/recaps/pec4_recaps.csv
+        referenceFormulation: csv
+    s: entity:$(discharge_port_code)
+    po:
+      - [a, sc:Port]
+      - [rdfs:label, $(discharge_port_name), xsd:string]
