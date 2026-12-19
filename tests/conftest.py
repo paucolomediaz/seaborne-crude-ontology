@@ -2,65 +2,16 @@
 """Session-scoped HermiT materialization and SHACL fixtures for end-to-end tests."""
 
 from pathlib import Path
-import subprocess
 
 import pytest
-from rdflib import Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
+from rdflib import Graph, Namespace, OWL, RDF, URIRef
 
+from reason_kg import reason as reason_hermit
 from scripts import constants as C
 
 QUERIES_DIR = C.REPO_ROOT / "queries"
 SC = C.SC
 EX = Namespace(f"{C.BASE_IRI}/examples#")
-
-
-def reason_hermit(
-    input_path: Path,
-    output_path: Path,
-    *,
-    axiom_generators: str = "SubClass EquivalentClass ClassAssertion PropertyAssertion",
-) -> Graph:
-    """Run ROBOT HermiT on input_path, assert zero unsatisfiable sc: classes, and return the graph."""
-    result = subprocess.run(
-        [
-            str(C.ROBOT_BIN),
-            "reason",
-            "--catalog",
-            str(C.CATALOG_PATH),
-            "--reasoner",
-            "hermit",
-            "--axiom-generators",
-            axiom_generators,
-            "--include-indirect",
-            "true",
-            "--input",
-            str(input_path),
-            "--output",
-            str(output_path),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 0, (
-        f"ROBOT HermiT failed on {input_path.name} (rc={result.returncode}):\n"
-        f"STDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
-    )
-
-    g = Graph().parse(output_path, format="turtle")
-    anon_dt = URIRef("internal:anonymous-constants")
-    for s, p, o in list(g):
-        if isinstance(o, Literal) and o.datatype == anon_dt:
-            g.remove((s, p, o))
-    sc_prefix = str(C.SC)
-    unsat = [
-        str(s)
-        for s in set(g.subjects(OWL.equivalentClass, OWL.Nothing))
-        | set(g.subjects(RDFS.subClassOf, OWL.Nothing))
-        if isinstance(s, URIRef) and str(s).startswith(sc_prefix)
-    ]
-    assert unsat == [], f"Unsatisfiable sc: classes in {input_path.name}: {unsat}"
-    return g
 
 
 def _materialize(data_files: list[Path], tmp_dir: Path, name: str) -> Graph:
