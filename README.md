@@ -60,6 +60,7 @@ The full list is in [docs/competency_questions.md](docs/competency_questions.md)
 | Source data | `data/sources/{eia,gleif,aliases,recaps,ports}` |
 | Mappings | `mappings/mapping.csv.yaml` (YARRRML, run by Morph-KGC) |
 | Queries | `queries/cq*.rq` |
+| Published site | `scripts/build_pages.py` (GitHub Pages behind `https://w3id.org/seaborne-crude`), archived releases in `releases/<version>/` |
 
 The pipeline runs without a triplestore:
 
@@ -97,7 +98,14 @@ bash scripts/install_robot.sh    # installs ROBOT
 
 # end-to-end check over the real KG (about 8 minutes)
 .venv/bin/pytest -m slow
+
+# build the documentation site → build/pages
+.venv/bin/python scripts/build_pages.py
 ```
+
+Every term shares the hash namespace, so a term IRI dereferences to the root ontology. The site therefore serves the root as the merge of all modules (`seaborne-crude.{ttl,rdf,jsonld}`), and the HTML page has one anchor per term.
+
+`0.2.0` is the first published release. Before bumping the version, archive the current one as [releases/README.md](releases/README.md) describes. The build then keeps publishing it under `/<version>/`, so its version IRIs keep resolving.
 
 ## Results
 
