@@ -54,6 +54,7 @@ The SHACL result is weaker than it looks. The contract and quantity shapes fire 
 .venv/bin/python scripts/materialize_kg.py
 .venv/bin/python scripts/reason_kg.py
 .venv/bin/python scripts/run_cq.py queries/cq15.rq
-.venv/bin/pyshacl -s shapes/*.ttl -e ontology/seaborne-crude.ttl build/kg/knowledge-graph-inferred.ttl
+cat shapes/*.ttl > build/shapes-all.ttl
+.venv/bin/pyshacl -s build/shapes-all.ttl -e ontology/seaborne-crude.ttl build/kg/knowledge-graph-inferred.ttl
 .venv/bin/pytest -v
 ```

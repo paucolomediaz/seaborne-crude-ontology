@@ -19,7 +19,7 @@ flowchart LR
     %% capa de esquema
     ONTO["<b>Ontología OWL 2 DL (T-Box)</b><br/>Módulos: contrato, Incoterms,<br/>logística, calidad, entidades"]
 
-    %% flujo de datos: fuentes, materialización, almacenamiento y explotación
+    %% flujo de datos: fuentes, materialización, razonamiento y explotación
     subgraph FUENTES["<b>Fuentes</b>"]
         direction LR
         EIA["<b>Importaciones EIA</b><br/>CSV mensual por empresa"]
@@ -30,43 +30,44 @@ flowchart LR
 
     subgraph PIPE["<b>Materialización</b>"]
         direction TB
-        RML["<b>Mapeos RML</b><br/>uno por fuente"]
-        MORPH["<b>Morph-KGC</b><br/>materializa las tripletas"]
+        RML["<b>Mapeo YARRRML</b><br/>un fichero para todas las fuentes"]
+        MORPH["<b>Morph-KGC</b><br/>materializa las tripletas (N-Quads)"]
         RML --> MORPH
     end
 
-    subgraph TS["<b>Apache Jena Fuseki</b> (<i>triplestore</i>)"]
-        direction LR
-        G_EIA["Grafo EIA"]
-        G_GLEIF["Grafo GLEIF"]
-        G_RECAPS["Grafo de recaps"]
-        G_INF["Grafo de inferencias"]
-        G_ONTO["Ontología y alineamientos"]
+    REF["<b>Datos de referencia</b><br/>Puntos de estrangulamiento<br/>(se fusionan al razonar)"]
+
+    subgraph RAZ["<b>Razonamiento</b> (sin triplestore)"]
+        direction TB
+        HERMIT["<b>ROBOT + HermiT</b><br/>Consistencia e inferencia"]
+        KGI["<b>Grafo inferido</b><br/>Fichero Turtle: datos<br/>más inferencias"]
+        HERMIT --> KGI
     end
 
-    SHACL["<b>Validación SHACL</b><br/>Mundo cerrado: fuera de<br/>especificación o de laycan"]
-    SPARQL["<b>Consultas SPARQL</b><br/>Preguntas de competencia<br/>convertidas en pruebas"]
+    SHACL["<b>Validación SHACL</b><br/>pyshacl, mundo cerrado: fuera<br/>de especificación o de laycan"]
+    SPARQL["<b>Consultas SPARQL</b><br/>rdflib, preguntas de competencia<br/>convertidas en pruebas"]
 
     %% relaciones de esquema (discontinuas)
-    ONTO -. se carga en el grafo .-> TS
+    ONTO -. T-Box .-> HERMIT
     ONTO -. vocabulario .-> PIPE
 
     %% flujo de datos (continuas)
     FUENTES --> PIPE
-    PIPE --> TS
-    TS --> SHACL
-    TS --> SPARQL
+    PIPE --> HERMIT
+    REF --> HERMIT
+    KGI --> SHACL
+    KGI --> SPARQL
 
 
     linkStyle default stroke:#4d4d4d,stroke-width:1.2px
-    linkStyle 1,2 stroke:#2f4f7f,stroke-width:1.2px
+    linkStyle 2,3 stroke:#2f4f7f,stroke-width:1.2px
 
     classDef box fill:#ffffff,stroke:#4d4d4d,stroke-width:1px,color:#1a1a1a
     classDef onto fill:#e9eef6,stroke:#2f4f7f,stroke-width:1.5px,color:#1a1a1a
     classDef out fill:#ffffff,stroke:#1a1a1a,stroke-width:1.5px,color:#1a1a1a
-    class EIA,GLEIF,RECAPS,ALIAS,RML,MORPH,G_EIA,G_GLEIF,G_RECAPS,G_INF,G_ONTO box
+    class EIA,GLEIF,RECAPS,ALIAS,RML,MORPH,REF,HERMIT,KGI box
     class ONTO onto
     class SHACL,SPARQL out
     style FUENTES fill:#f4f4f4,stroke:#9a9a9a,stroke-width:1px
     style PIPE fill:#f4f4f4,stroke:#9a9a9a,stroke-width:1px
-    style TS fill:#f4f4f4,stroke:#9a9a9a,stroke-width:1px
+    style RAZ fill:#f4f4f4,stroke:#9a9a9a,stroke-width:1px

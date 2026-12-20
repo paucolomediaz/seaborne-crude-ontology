@@ -119,7 +119,7 @@ Every term shares the hash namespace, so a term IRI dereferences to the root ont
 - The contract recaps carry no GT&C data, so CQ03 and CQ04 return rows on the fixtures only.
 - Operational shapes (CQ06, CQ08, CQ10–CQ12, CQ19) have no real events to check, so they are validated on the fixtures only.
 
-The full list is in section 8 of [docs/iteration2-results.md](docs/iteration2-results.md).
+The full list is in [Known gaps](docs/iteration2-results.md#known-gaps) in the iteration 2 results.
 
 ## License
 
