@@ -162,9 +162,6 @@ def test_page_links_resolve(site, current_version: str) -> None:
         assert not fragments - set(page.ids), f"{target}/index.html has dangling #links"
 
 
-# --- checks the build enforces -------------------------------------------------
-
-
 def test_release_must_declare_its_directory_version(tmp_path: Path, monkeypatch, current_version: str) -> None:
     target = _make_release(tmp_path, "9.9.9", current_version)
     target.rename(tmp_path / "9.9.8")
