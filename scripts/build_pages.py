@@ -351,10 +351,11 @@ def _render_terms_html(terms_by_module: list[tuple[Module, list[Term]]], prefix:
         title = html.escape(_short_module_title(module.info["title_en"]))
         body = "\n".join(_render_term(t, prefix, anchored) for t in terms)
         blocks.append(
-            f'      <section aria-labelledby="{section_id}">\n'
-            f'        <h3 id="{section_id}">{title}</h3>\n'
+            f'      <details class="module-terms" aria-labelledby="{section_id}">\n'
+            f'        <summary><h3 id="{section_id}">{title}</h3>'
+            f'<span class="term-count">{len(terms)}</span></summary>\n'
             f"{body}\n"
-            f"      </section>"
+            f"      </details>"
         )
     return "\n".join(blocks)
 
