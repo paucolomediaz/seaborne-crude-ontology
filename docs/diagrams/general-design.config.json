@@ -1,0 +1,9 @@
+{
+  "layout": "dagre",
+  "flowchart": {
+    "curve": "basis",
+    "nodeSpacing": 58,
+    "rankSpacing": 30,
+    "padding": 10
+  }
+}
