@@ -207,9 +207,23 @@ def _fresh() -> list[build_pages.Module]:
     return build_pages._load_modules(C.ONTOLOGY_DIR)
 
 
-def test_first_release_needs_no_prior_version(current_version: str) -> None:
-    assert current_version == build_pages.FIRST_RELEASE
-    build_pages._check_prior_versions(current_version, _fresh(), [])
+def test_first_release_needs_no_prior_version() -> None:
+    build_pages._check_prior_versions(build_pages.FIRST_RELEASE, _fresh(), [])
+
+
+def test_current_version_is_not_a_published_predecessor() -> None:
+    with pytest.raises(ValueError, match="archive the previous release"):
+        build_pages._check_prior_versions("9.0.0", _with_prior(_fresh(), "9.0.0"), [])
+
+
+def test_invalid_input_leaves_existing_output_unchanged(tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    out.mkdir()
+    (out / "keep.txt").write_text("x", encoding="utf-8")
+    modules = _modules_with_term("terms")
+    with pytest.raises(ValueError, match="clashes with a page id"):
+        build_pages._preflight(modules)
+    assert (out / "keep.txt").read_text(encoding="utf-8") == "x"
 
 
 def test_later_version_must_declare_prior_version() -> None:

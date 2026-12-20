@@ -487,7 +487,7 @@ def _check_prior_versions(
     owl:priorVersion, the current version's predecessor must be the newest
     archived release, and every predecessor named anywhere must be archived.
     """
-    published = {current_version, *(v for v, _ in archived)}
+    published = {v for v, _ in archived}
     for version, modules in [(current_version, current), *archived]:
         priors = _prior_versions(modules)
         if not priors and _version_key(version) > _version_key(FIRST_RELEASE):
@@ -507,6 +507,12 @@ def _check_prior_versions(
             raise ValueError(f"{current_version}: owl:priorVersion must name the newest archived release {newest}")
 
 
+def _preflight(modules: list[Module]) -> None:
+    """Run the merge, blank-node header and anchor validations that page rendering performs."""
+    merged = _merged_graph(modules)
+    _validate_anchors(_collect_terms(modules, merged))
+
+
 def build_pages(out_dir: Path) -> None:
     """Build serializations and landing pages into out_dir."""
     out_dir = _validate_out_dir(out_dir)
@@ -517,6 +523,9 @@ def build_pages(out_dir: Path) -> None:
         raise ValueError(f"Current owl:versionInfo is not a semantic version: {version!r}")
     archived = _archived_releases(version)
     _check_prior_versions(version, current, archived)
+    # validate everything before touching existing output
+    for modules in (current, *(m for _, m in archived)):
+        _preflight(modules)
 
     if out_dir.exists():
         shutil.rmtree(out_dir)
