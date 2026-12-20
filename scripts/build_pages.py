@@ -68,13 +68,12 @@ PROTECTED_DIRS = (
     "tools",
 )
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
-# first version published behind w3id; every later one must declare owl:priorVersion
+
+# first version published behind w3id
 FIRST_RELEASE = "0.2.0"
-# ids the page template uses itself; term anchors must not reuse them
 RESERVED_IDS = frozenset({"abstract", "modules", "terms"})
 ANCHOR_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
 
-# display order and labels of term kinds; anything else is an individual
 TERM_KINDS: tuple[tuple[URIRef, str], ...] = (
     (OWL.Class, "Class"),
     (OWL.ObjectProperty, "Object property"),
