@@ -31,10 +31,14 @@ import constants as C
 from rdflib import BNode, Graph, Namespace, OWL, RDF, RDFS, URIRef
 from rdflib.namespace import DCTERMS, SKOS
 
+import export_webvowl as vowl
+
 ONTOLOGY_DIR = C.ONTOLOGY_DIR
 RELEASES_DIR = C.REPO_ROOT / "releases"
 REPO_ROOT = C.REPO_ROOT
 TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
+DEFAULT_WIDOCO_JAR = REPO_ROOT / "tools" / "widoco.jar"
+DEFAULT_KG_PATH = REPO_ROOT / "build" / "kg" / "knowledge-graph-inferred.ttl"
 VANN = Namespace("http://purl.org/vocab/vann/")
 CANONICAL_IRI = C.BASE_IRI
 MODULE_IRI_PREFIX = f"{CANONICAL_IRI}/"
@@ -71,7 +75,7 @@ VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 
 # first version published behind w3id
 FIRST_RELEASE = "0.2.0"
-RESERVED_IDS = frozenset({"abstract", "modules", "terms"})
+RESERVED_IDS = frozenset({"abstract", "visualization", "modules", "terms"})
 ANCHOR_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
 
 TERM_KINDS: tuple[tuple[URIRef, str], ...] = (
@@ -377,7 +381,74 @@ def _render_module_row(module: Module) -> str:
     )
 
 
-def _render_html(template: Template, modules: list[Module], merged: Graph, is_snapshot: bool) -> str:
+def _render_visualization_section(has_webvowl: bool, has_kg: bool) -> str:
+    """Render the interactive WebVOWL + optional KG explorer tabs."""
+    if not has_webvowl:
+        return ""
+    tabs = [
+        '<button type="button" class="viz-tab active" role="tab" aria-selected="true" '
+        'data-viz-target="tbox">T-Box final (WebVOWL)</button>'
+    ]
+    panels = [
+        '      <div class="viz-panel" data-viz-panel="tbox">\n'
+        '        <div class="viz-meta">\n'
+        '          <p>Merged T-Box schema rendered with WebVOWL 1.1.7 (OWL2VOWL).</p>\n'
+        '          <span class="viz-links"><a href="./webvowl/index.html">Fullscreen</a> / '
+        '<a href="./webvowl/data/ontology.json">JSON</a></span>\n'
+        '        </div>\n'
+        '        <iframe class="viz-frame" title="WebVOWL T-Box" src="./webvowl/index.html" loading="lazy"></iframe>\n'
+        '      </div>'
+    ]
+    if has_kg:
+        tabs.append(
+            '<button type="button" class="viz-tab" role="tab" aria-selected="false" '
+            'data-viz-target="tbox-kg">T-Box + KG inferido (WebVOWL)</button>'
+        )
+        tabs.append(
+            '<button type="button" class="viz-tab" role="tab" aria-selected="false" '
+            'data-viz-target="abox">Grafo generado A-Box (D3)</button>'
+        )
+        panels.append(
+            '      <div class="viz-panel" data-viz-panel="tbox-kg" hidden>\n'
+            '        <div class="viz-meta">\n'
+            '          <p>VOWL 2 displays A-Box individuals as class instance counts and sidebar lists.</p>\n'
+            '          <span class="viz-links"><a href="./webvowl/kg.html">Fullscreen</a> / '
+            '<a href="./webvowl/data/kg-populated.json">JSON</a></span>\n'
+            '        </div>\n'
+            '        <iframe class="viz-frame" title="WebVOWL T-Box + KG" data-src="./webvowl/kg.html"></iframe>\n'
+            '      </div>'
+        )
+        panels.append(
+            '      <div class="viz-panel" data-viz-panel="abox" hidden>\n'
+            '        <div class="viz-meta">\n'
+            '          <p>Relational A-Box view (contracts, GLEIF entities/groups, chokepoints) plus aggregated EIA-814 maritime flows.</p>\n'
+            '          <span class="viz-links"><a href="./kg-explorer.html">Fullscreen</a> / '
+            '<a href="./webvowl/data/kg-graph.json">JSON</a></span>\n'
+            '        </div>\n'
+            '        <iframe class="viz-frame" title="A-Box KG Explorer" data-src="./kg-explorer.html"></iframe>\n'
+            '      </div>'
+        )
+    tabs_html = "\n        ".join(tabs)
+    panels_html = "\n".join(panels)
+    return (
+        '\n    <section aria-labelledby="visualization">\n'
+        '      <h2 id="visualization">Interactive Visualization</h2>\n'
+        '      <div class="viz-tabs" role="tablist">\n'
+        f"        {tabs_html}\n"
+        "      </div>\n"
+        f"{panels_html}\n"
+        "    </section>\n"
+    )
+
+
+def _render_html(
+    template: Template,
+    modules: list[Module],
+    merged: Graph,
+    is_snapshot: bool,
+    has_webvowl: bool = False,
+    has_kg: bool = False,
+) -> str:
     """Render the HTML specification template for a release or snapshot."""
     root = modules[0].info
     version = root["version"]
@@ -406,6 +477,7 @@ def _render_html(template: Template, modules: list[Module], merged: Graph, is_sn
         license_iri=html.escape(root["license_iri"]),
         desc_en=html.escape(root["desc_en"]),
         desc_es=html.escape(root["desc_es"]),
+        visualization_section=_render_visualization_section(has_webvowl=has_webvowl, has_kg=has_kg),
         rows_html="\n".join(_render_module_row(m) for m in modules),
         terms_html=_render_terms_html(terms_by_module, root["prefix"]),
     )
@@ -424,12 +496,28 @@ def _validate_out_dir(out_dir: Path) -> Path:
     return resolved
 
 
-def _write_site(modules: list[Module], target_dir: Path, template: Template, is_snapshot: bool) -> None:
-    """Write the page, stylesheet and every serialization of one version into target_dir."""
+def _write_site(
+    modules: list[Module],
+    target_dir: Path,
+    template: Template,
+    is_snapshot: bool,
+    widoco_jar: Path | None = None,
+    kg_graph: Graph | None = None,
+    copy_viz_from: Path | None = None,
+) -> bool:
+    """Write the page, stylesheet, serializations and optional WebVOWL/KG assets."""
     merged = _merged_graph(modules)
     target_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(TEMPLATE_DIR / "style.css", target_dir / "style.css")
-    (target_dir / "index.html").write_text(_render_html(template, modules, merged, is_snapshot), encoding="utf-8")
+
+    has_webvowl = False
+    has_kg = False
+    if copy_viz_from is not None and (copy_viz_from / "webvowl").is_dir():
+        shutil.copytree(copy_viz_from / "webvowl", target_dir / "webvowl")
+        has_webvowl = True
+        if (copy_viz_from / "kg-explorer.html").is_file():
+            shutil.copy2(copy_viz_from / "kg-explorer.html", target_dir / "kg-explorer.html")
+            has_kg = True
 
     for module in modules:
         stem = module.name
@@ -441,6 +529,27 @@ def _write_site(modules: list[Module], target_dir: Path, template: Template, is_
             shutil.copy2(module.path, target_dir / f"{stem}.ttl")
         graph.serialize(destination=str(target_dir / f"{stem}.rdf"), format="xml")
         graph.serialize(destination=str(target_dir / f"{stem}.jsonld"), format="json-ld")
+
+    if not has_webvowl and widoco_jar is not None and widoco_jar.is_file():
+        webvowl_dir = target_dir / "webvowl"
+        vowl.extract_webvowl_assets(widoco_jar, webvowl_dir)
+        tbox_data = vowl.export_tbox_vowl(
+            merged_ttl=target_dir / f"{ROOT_MODULE}.ttl",
+            output_json=webvowl_dir / "data" / "ontology.json",
+            jar_path=widoco_jar,
+        )
+        has_webvowl = True
+        if kg_graph is not None:
+            vowl.export_kg_populated_vowl(tbox_data, kg_graph, webvowl_dir / "data" / "kg-populated.json")
+            vowl.export_kg_abox_graph(kg_graph, webvowl_dir / "data" / "kg-graph.json")
+            shutil.copy2(TEMPLATE_DIR / "kg-explorer.html", target_dir / "kg-explorer.html")
+            has_kg = True
+
+    (target_dir / "index.html").write_text(
+        _render_html(template, modules, merged, is_snapshot, has_webvowl=has_webvowl, has_kg=has_kg),
+        encoding="utf-8",
+    )
+    return has_webvowl
 
 
 def _archived_releases(current_version: str) -> list[tuple[str, list[Module]]]:
@@ -513,8 +622,13 @@ def _preflight(modules: list[Module]) -> None:
     _validate_anchors(_collect_terms(modules, merged))
 
 
-def build_pages(out_dir: Path) -> None:
-    """Build serializations and landing pages into out_dir."""
+def build_pages(
+    out_dir: Path,
+    widoco_jar: Path | None = None,
+    kg_path: Path | None = None,
+    enable_webvowl: bool = True,
+) -> None:
+    """Build serializations, landing pages, and optional WebVOWL/KG views into out_dir."""
     out_dir = _validate_out_dir(out_dir)
     template = Template((TEMPLATE_DIR / "index.html").read_text(encoding="utf-8"))
     current = _load_modules(ONTOLOGY_DIR)
@@ -527,25 +641,69 @@ def build_pages(out_dir: Path) -> None:
     for modules in (current, *(m for _, m in archived)):
         _preflight(modules)
 
+    resolved_jar: Path | None = None
+    if enable_webvowl:
+        candidate = DEFAULT_WIDOCO_JAR if widoco_jar is None else widoco_jar
+        if candidate.is_file():
+            resolved_jar = candidate
+
+    kg_graph: Graph | None = None
+    if resolved_jar is not None:
+        candidate_kg = DEFAULT_KG_PATH if kg_path is None else kg_path
+        if candidate_kg is not None and candidate_kg.is_file():
+            kg_graph = Graph().parse(candidate_kg, format="turtle")
+
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
 
-    _write_site(current, out_dir, template, is_snapshot=False)
-    _write_site(current, out_dir / version, template, is_snapshot=True)
+    has_viz = _write_site(
+        current,
+        out_dir,
+        template,
+        is_snapshot=False,
+        widoco_jar=resolved_jar,
+        kg_graph=kg_graph,
+    )
+    _write_site(
+        current,
+        out_dir / version,
+        template,
+        is_snapshot=True,
+        copy_viz_from=out_dir if has_viz else None,
+    )
     for archived_version, modules in archived:
-        _write_site(modules, out_dir / archived_version, template, is_snapshot=True)
+        _write_site(
+            modules,
+            out_dir / archived_version,
+            template,
+            is_snapshot=True,
+            widoco_jar=resolved_jar,
+        )
 
     snapshots = ", ".join([version, *(v for v, _ in archived)])
-    print(f"Built {len(current)} modules (latest {version}; snapshots {snapshots}) -> {out_dir}")
+    extra = ""
+    if has_viz:
+        extra = " + WebVOWL/KG" if kg_graph is not None else " + WebVOWL"
+    print(f"Built {len(current)} modules (latest {version}; snapshots {snapshots}){extra} -> {out_dir}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build static GitHub Pages site for seaborne-crude-ontology.")
     parser.add_argument("--out", default="build/pages", help="Output directory (default: build/pages)")
+    parser.add_argument("--widoco-jar", default=None, help="Path to widoco.jar for OWL2VOWL/WebVOWL assets")
+    parser.add_argument("--kg", default=None, help="Path to inferred knowledge graph Turtle file")
+    parser.add_argument("--no-webvowl", action="store_true", help="Disable WebVOWL/KG visualization generation")
     args = parser.parse_args()
-    build_pages(REPO_ROOT / args.out)
+    widoco_jar = Path(args.widoco_jar) if args.widoco_jar else None
+    kg_path = Path(args.kg) if args.kg else None
+    build_pages(
+        REPO_ROOT / args.out,
+        widoco_jar=widoco_jar,
+        kg_path=kg_path,
+        enable_webvowl=not args.no_webvowl,
+    )
 
 
 if __name__ == "__main__":
