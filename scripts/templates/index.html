@@ -48,7 +48,7 @@ $version_iri_row      <div class="meta-row">
       <p>$desc_en</p>
       <p class="lang-es" lang="es">$desc_es</p>
     </section>
-
+$visualization_section
     <section aria-labelledby="modules">
       <h2 id="modules">Modules</h2>
       <div class="table-wrap">
@@ -92,6 +92,33 @@ $terms_html
 
     window.addEventListener("hashchange", openTarget);
     openTarget();
+
+    // Visualization tabs with lazy-loading for secondary iframes.
+    (function () {
+      var tabs = document.querySelectorAll(".viz-tab");
+      var panels = document.querySelectorAll(".viz-panel");
+      if (!tabs.length) return;
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var target = tab.getAttribute("data-viz-target");
+          tabs.forEach(function (t) {
+            var active = t === tab;
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          panels.forEach(function (p) {
+            var active = p.getAttribute("data-viz-panel") === target;
+            p.hidden = !active;
+            if (active) {
+              var frame = p.querySelector("iframe[data-src]");
+              if (frame && !frame.getAttribute("src")) {
+                frame.setAttribute("src", frame.getAttribute("data-src"));
+              }
+            }
+          });
+        });
+      });
+    })();
   </script>
 </body>
 </html>
