@@ -247,10 +247,12 @@ sc:hasOriginCountry a owl:FunctionalProperty,
         owl:ObjectProperty ;
     rdfs:label "has origin country"@en,
         "tiene país de origen"@es ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( sc:Cargo sc:CrudeImportMonthlyRecord ) ] ;
     rdfs:range sc:OriginCountry ;
     owl:inverseOf sc:isOriginCountryOf ;
-    skos:definition "Links a crude import record, port, or cargo to its crude oil country of origin."@en,
-        "Vincula un registro de importación de crudo, puerto o cargamento con su país de origen del crudo."@es .
+    skos:definition "Links a crude import record or cargo to its crude oil country of origin."@en,
+        "Vincula un registro de importación de crudo o cargamento con su país de origen del crudo."@es .
 
 sc:isCargoOf a owl:ObjectProperty ;
     rdfs:label "is cargo of"@en,
@@ -328,9 +330,11 @@ sc:isOriginCountryOf a owl:ObjectProperty ;
     rdfs:label "is origin country of"@en,
         "es país de origen de"@es ;
     rdfs:domain sc:OriginCountry ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( sc:Cargo sc:CrudeImportMonthlyRecord ) ] ;
     owl:inverseOf sc:hasOriginCountry ;
-    skos:definition "Links an origin country to a crude import record, port, or cargo originating from it."@en,
-        "Vincula un país de origen con un registro de importación de crudo, puerto o cargamento originado en él."@es .
+    skos:definition "Links an origin country to a crude import record or cargo originating from it."@en,
+        "Vincula un país de origen con un registro de importación de crudo o cargamento originado en él."@es .
 
 sc:nominatesVessel a owl:FunctionalProperty,
         owl:ObjectProperty ;
