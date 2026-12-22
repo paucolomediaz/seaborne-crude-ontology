@@ -22,16 +22,51 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
         with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
           python-version: "3.12"
 
-      - name: Install rdflib
-        run: python -m pip install --upgrade pip rdflib
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Restore cached ontology tools (ROBOT, OWL2VOWL/WebVOWL)
+        uses: actions/cache@v4
+        with:
+          path: tools
+          key: tools-${{ hashFiles('scripts/install_robot.sh', 'scripts/install_webvowl.sh') }}
+
+      - name: Install missing ontology tools
+        run: |
+          if [ ! -x tools/robot ]; then bash scripts/install_robot.sh; fi
+          if [ ! -f tools/widoco.jar ]; then bash scripts/install_webvowl.sh; fi
+
+      - name: Restore cached inferred knowledge graph
+        id: kg-cache
+        uses: actions/cache@v4
+        with:
+          path: build/kg/knowledge-graph-inferred.ttl
+          key: kg-${{ hashFiles('ontology/**', 'data/sources/**', 'data/reference/**', 'mappings/**', 'scripts/prepare_eia.py', 'scripts/materialize_kg.py', 'scripts/reason_kg.py') }}
+
+      - name: Build inferred knowledge graph
+        if: steps.kg-cache.outputs.cache-hit != 'true'
+        run: |
+          uv run python scripts/prepare_eia.py
+          uv run python scripts/materialize_kg.py
+          uv run python scripts/reason_kg.py
 
       - name: Build static ontology pages
-        run: python scripts/build_pages.py
+        run: uv run python scripts/build_pages.py
+
+      - name: Verify generated pages and visualizations
+        run: uv run pytest tests/test_build_pages.py tests/test_webvowl_integration.py
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

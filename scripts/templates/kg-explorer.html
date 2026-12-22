@@ -3,390 +3,226 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Seaborne Crude — Generated Knowledge Graph Explorer</title>
+  <title>Seaborne Crude — Knowledge Graph Explorer</title>
   <style>
-    :root {
-      --bg: #fafaf8;
-      --panel: #ffffff;
-      --fg: #1d2229;
-      --muted: #5a6370;
-      --rule: #d8dde4;
-      --accent: #0b6e8e;
-      --inferred: #a34d14;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 13px; }
+    html, body { margin: 0; height: 100%; background: #fafaf8; color: #1d2229; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .app { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
-    .toolbar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem;
-      padding: 0.5rem 0.85rem; background: var(--panel); border-bottom: 1px solid var(--rule);
-    }
-    .toolbar h1 { font-size: 13px; font-weight: 600; margin: 0; margin-right: 0.4rem; }
-    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.65rem; }
-    .filter-chip { display: inline-flex; align-items: center; gap: 0.25rem; cursor: pointer; user-select: none; font-size: 12px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
-    .controls { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
-    .controls input[type="search"] {
-      padding: 0.25rem 0.45rem; border: 1px solid var(--rule); border-radius: 4px; font-size: 12px; width: 150px;
-    }
-    .controls button {
-      padding: 0.25rem 0.55rem; border: 1px solid var(--rule); border-radius: 4px;
-      background: var(--bg); color: var(--fg); font-size: 12px; cursor: pointer;
-    }
-    .controls button:hover { border-color: var(--accent); color: var(--accent); }
-    .main { display: grid; grid-template-columns: 1fr 290px; min-height: 0; }
-    .canvas-wrap { position: relative; min-width: 0; min-height: 0; background: var(--bg); overflow: hidden; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; padding: .45rem .8rem; background: #fff; border-bottom: 1px solid #d8dde4; }
+    .bar h1 { font-size: 13px; margin: 0 .3rem 0 0; }
+    .chip { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; font-size: 12px; user-select: none; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .tools { display: flex; gap: .4rem; margin-left: auto; }
+    .tools input { padding: .22rem .45rem; border: 1px solid #d8dde4; border-radius: 4px; font-size: 12px; width: 155px; }
+    .tools button { padding: .22rem .55rem; border: 1px solid #d8dde4; border-radius: 4px; background: #fafaf8; cursor: pointer; font-size: 12px; }
+    .main { display: grid; grid-template-columns: 1fr 275px; min-height: 0; }
+    .canvas { position: relative; min-width: 0; overflow: hidden; }
     svg { width: 100%; height: 100%; display: block; cursor: grab; }
     svg:active { cursor: grabbing; }
-    .link { stroke: #9aa5b4; stroke-opacity: 0.55; fill: none; }
-    .link.inferred { stroke: var(--inferred); stroke-dasharray: 4 3; stroke-opacity: 0.85; }
-    .link.aggregated { stroke: #0b6e8e; stroke-dasharray: 2 3; stroke-opacity: 0.5; }
-    .link.highlight { stroke: #111827; stroke-opacity: 1; stroke-width: 2.2px !important; }
+    .link { stroke: #9aa5b4; stroke-opacity: .55; }
+    .link.inferred { stroke: #a34d14; stroke-dasharray: 4 3; stroke-opacity: .85; }
+    .link.aggregated { stroke: #0b6e8e; stroke-dasharray: 2 3; stroke-opacity: .5; }
+    .link.hi { stroke: #111827; stroke-opacity: 1; stroke-width: 2.2px !important; }
     .node circle { stroke: #fff; stroke-width: 1.5px; cursor: pointer; }
-    .node.selected circle { stroke: #111827; stroke-width: 2.8px; }
-    .node.dimmed { opacity: 0.16; }
-    .link.dimmed { stroke-opacity: 0.06; }
-    .node text {
-      font-size: 10px; fill: #252b34; pointer-events: none;
-      paint-order: stroke; stroke: #fafaf8; stroke-width: 3px; stroke-linejoin: round;
-    }
-    .sidebar {
-      background: var(--panel); border-left: 1px solid var(--rule);
-      padding: 0.85rem; overflow-y: auto; line-height: 1.45;
-    }
-    .sidebar h2 { font-size: 14px; margin: 0 0 0.25rem; word-break: break-word; }
-    .sidebar .iri { font-family: var(--font-mono); font-size: 11px; color: var(--muted); word-break: break-all; margin-bottom: 0.65rem; }
-    .sidebar h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0.85rem 0 0.3rem; border-top: 1px solid var(--rule); padding-top: 0.5rem; }
-    .badge {
-      display: inline-block; padding: 0.12rem 0.4rem; margin: 0.1rem 0.2rem 0.1rem 0;
-      border-radius: 3px; font-size: 11px; background: #edf1f5; color: #24303e;
-    }
-    .badge.inferred { background: #fbeee6; color: var(--inferred); border: 1px solid #ecc6af; }
-    .prop-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-    .prop-table th { text-align: left; color: var(--muted); font-weight: 500; padding: 0.15rem 0.3rem 0.15rem 0; vertical-align: top; width: 42%; }
-    .prop-table td { padding: 0.15rem 0; word-break: break-word; }
-    .neighbor-list { list-style: none; padding: 0; margin: 0; font-size: 11.5px; }
-    .neighbor-list li { margin-bottom: 0.28rem; }
-    .neighbor-list button {
-      background: none; border: none; padding: 0; color: var(--accent); cursor: pointer;
-      text-align: left; font-size: 11.5px; text-decoration: underline;
-    }
-    .status-bar {
-      display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem;
-      padding: 0.35rem 0.85rem; background: var(--panel); border-top: 1px solid var(--rule);
-      font-size: 11.5px; color: var(--muted);
-    }
-    .status-bar strong { color: var(--fg); }
-    .error-overlay {
-      position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
-      background: rgba(250, 250, 248, 0.96); padding: 2rem; text-align: center;
-    }
-    .error-box { max-width: 480px; border: 1px solid var(--rule); background: var(--panel); padding: 1.25rem; border-radius: 6px; }
-    .error-box code { font-family: var(--font-mono); background: #f0f3f6; padding: 0.1rem 0.3rem; border-radius: 3px; }
-    .hint { color: var(--muted); font-size: 12px; }
-    .edge-label-legend { display: inline-flex; align-items: center; gap: 0.5rem; margin-left: auto; }
-    @media (max-width: 760px) {
-      .main { grid-template-columns: 1fr; grid-template-rows: 1fr 220px; }
-      .sidebar { border-left: none; border-top: 1px solid var(--rule); }
-    }
+    .node.sel circle { stroke: #111827; stroke-width: 2.6px; }
+    .node.dim { opacity: .15; }
+    .link.dim { stroke-opacity: .06; }
+    .node text { font-size: 10px; fill: #252b34; pointer-events: none; paint-order: stroke; stroke: #fafaf8; stroke-width: 3px; stroke-linejoin: round; }
+    aside { background: #fff; border-left: 1px solid #d8dde4; padding: .8rem; overflow-y: auto; }
+    aside h2 { font-size: 14px; margin: 0 0 .2rem; word-break: break-word; }
+    aside h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5a6370; margin: .8rem 0 .25rem; border-top: 1px solid #d8dde4; padding-top: .45rem; }
+    .iri { font: 11px ui-monospace, Menlo, monospace; color: #5a6370; word-break: break-all; margin-bottom: .5rem; }
+    .badge { display: inline-block; padding: .1rem .38rem; margin: .1rem .2rem .1rem 0; border-radius: 3px; font-size: 11px; background: #edf1f5; }
+    .badge.inf { background: #fbeee6; color: #a34d14; border: 1px solid #ecc6af; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th { text-align: left; color: #5a6370; font-weight: 500; padding: .12rem .3rem .12rem 0; vertical-align: top; width: 40%; }
+    td { padding: .12rem 0; word-break: break-word; }
+    ul { list-style: none; padding: 0; margin: 0; font-size: 11.5px; }
+    li { margin-bottom: .25rem; }
+    li button { background: none; border: 0; padding: 0; color: #0b6e8e; text-decoration: underline; cursor: pointer; font-size: 11.5px; text-align: left; }
+    .status { padding: .3rem .8rem; background: #fff; border-top: 1px solid #d8dde4; font-size: 11.5px; color: #5a6370; }
+    .err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(250,250,248,.96); padding: 1.5rem; text-align: center; }
+    .err div { max-width: 440px; background: #fff; border: 1px solid #d8dde4; border-radius: 6px; padding: 1rem; }
+    code { font-family: ui-monospace, Menlo, monospace; background: #f0f3f6; padding: .08rem .25rem; border-radius: 3px; }
+    @media (max-width: 760px) { .main { grid-template-columns: 1fr; grid-template-rows: 1fr 210px; } aside { border-left: 0; border-top: 1px solid #d8dde4; } }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="toolbar">
-      <h1>KG A-Box Explorer</h1>
-      <div class="filters" id="filters"></div>
-      <label class="filter-chip"><input type="checkbox" id="toggle-eia" checked> EIA-814 flows</label>
-      <div class="controls">
-        <input type="search" id="search" placeholder="Search (Aramco, Hormuz...)">
-        <button type="button" id="reset-zoom">Reset zoom</button>
+    <div class="bar">
+      <h1>KG Explorer</h1>
+      <span id="filters"></span>
+      <label class="chip"><input type="checkbox" id="toggle-eia" checked> EIA-814 flows</label>
+      <div class="tools">
+        <input type="search" id="search" placeholder="Search node...">
+        <button type="button" id="reset">Reset</button>
       </div>
     </div>
-
     <div class="main">
-      <div class="canvas-wrap" id="canvas-wrap">
+      <div class="canvas" id="canvas">
         <svg id="graph"></svg>
-        <div class="error-overlay" id="error-overlay">
-          <div class="error-box">
-            <h2>Could not load KG graph data</h2>
-            <p id="error-msg">Fetching <code>./webvowl/data/kg-graph.json</code> failed.</p>
-            <p class="hint">Browsers block local <code>file://</code> requests due to CORS. Serve the site over HTTP:<br><code>python3 -m http.server -d build/pages-webvowl 8080</code></p>
+        <div class="err" id="err">
+          <div>
+            <h2>Unable to load graph data</h2>
+            <p id="err-msg"></p>
+            <p>Serve over HTTP instead of <code>file://</code>:<br><code>python3 -m http.server -d build/pages 8080</code></p>
           </div>
         </div>
       </div>
-      <aside class="sidebar" id="sidebar">
+      <aside id="sidebar">
         <h2>Inspector</h2>
-        <p class="hint">Click any node in the graph to inspect its IRI, asserted and HermiT-inferred classes, datatype properties, and connected resources.</p>
-        <p class="hint">Solid edges: direct <code>sc:</code> relations. Dashed amber: inferred <code>belongsToCorporateGroup</code>. Dotted teal: aggregated EIA-814 maritime import flows.</p>
+        <p style="color:#5a6370">Click a node to inspect its IRI, classes, properties, and relations. Solid lines are asserted <code>sc:</code> links; dashed amber lines are inferred group links; dotted teal lines are aggregated EIA-814 flows.</p>
       </aside>
     </div>
-
-    <div class="status-bar" id="status-bar">Loading <code>./webvowl/data/kg-graph.json</code>…</div>
+    <div class="status" id="status">Loading graph data…</div>
   </div>
-
   <script src="./webvowl/js/d3.min.js"></script>
   <script>
     (function () {
-      var CATEGORIES = [
-        { key: "contract", label: "Contracts", color: "#0b6e8e", radius: 11 },
-        { key: "group", label: "Groups", color: "#6d4c9c", radius: 10 },
-        { key: "entity", label: "Entities", color: "#2b7a5b", radius: 7.5 },
-        { key: "incoterm", label: "Incoterms", color: "#c26a1b", radius: 9.5 },
-        { key: "chokepoint", label: "Chokepoints", color: "#b42318", radius: 11 },
-        { key: "country", label: "Origins", color: "#4e6b8a", radius: 7 },
-        { key: "port", label: "Ports", color: "#7f8c8d", radius: 6.5 },
-        { key: "cargo_contract", label: "Contract cargoes", color: "#b58900", radius: 6 }
+      var CATS = [
+        { k: "contract", label: "Contracts", color: "#0b6e8e", r: 11 },
+        { k: "group", label: "Groups", color: "#6d4c9c", r: 10 },
+        { k: "entity", label: "Entities", color: "#2b7a5b", r: 7.5 },
+        { k: "incoterm", label: "Incoterms", color: "#c26a1b", r: 9.5 },
+        { k: "chokepoint", label: "Chokepoints", color: "#b42318", r: 11 },
+        { k: "country", label: "Origins", color: "#4e6b8a", r: 7 },
+        { k: "port", label: "Ports", color: "#7f8c8d", r: 6.5 },
+        { k: "cargo", label: "Cargoes", color: "#b58900", r: 6 }
       ];
-      var CAT_MAP = {};
-      CATEGORIES.forEach(function (c) { CAT_MAP[c.key] = c; });
+      var catByKey = {}, active = {}, showEia = true, selected = null, query = "";
+      CATS.forEach(function (c) { catByKey[c.k] = c; active[c.k] = true; });
 
-      var activeCategories = {};
-      CATEGORIES.forEach(function (c) { activeCategories[c.key] = true; });
-      var showEia = true;
-      var selectedNode = null;
-      var searchQuery = "";
-
-      // Build filter checkboxes.
-      var filterEl = d3.select("#filters");
-      CATEGORIES.forEach(function (c) {
-        var lbl = filterEl.append("label").attr("class", "filter-chip");
-        lbl.append("input")
-          .attr("type", "checkbox")
-          .property("checked", true)
-          .on("change", function () {
-            activeCategories[c.key] = this.checked;
-            applyVisibility();
-          });
-        lbl.append("span").attr("class", "dot").style("background", c.color);
-        lbl.append("span").text(c.label);
+      var filters = d3.select("#filters");
+      CATS.forEach(function (c) {
+        var el = filters.append("label").attr("class", "chip").style("margin-right", ".55rem");
+        el.append("input").attr("type", "checkbox").property("checked", true).on("change", function () { active[c.k] = this.checked; refresh(); });
+        el.append("span").attr("class", "dot").style("background", c.color);
+        el.append("span").text(c.label);
       });
 
-      var wrap = document.getElementById("canvas-wrap");
-      var width = wrap.clientWidth || 800;
-      var height = wrap.clientHeight || 520;
+      function fail(msg) {
+        document.getElementById("err-msg").textContent = msg;
+        document.getElementById("err").style.display = "flex";
+      }
+      if (location.protocol === "file:") { fail("Local file:// requests are blocked by browser CORS policy."); return; }
 
-      var svg = d3.select("#graph").attr("viewBox", [0, 0, width, height].join(" "));
-      var root = svg.append("g");
-      var linkLayer = root.append("g").attr("class", "links");
-      var nodeLayer = root.append("g").attr("class", "nodes");
-
+      var box = document.getElementById("canvas"), w = box.clientWidth || 800, h = box.clientHeight || 520;
+      var svg = d3.select("#graph").attr("viewBox", "0 0 " + w + " " + h);
+      var root = svg.append("g"), linkG = root.append("g"), nodeG = root.append("g");
       var zoom = d3.behavior.zoom().scaleExtent([0.2, 4]).on("zoom", function () {
         root.attr("transform", "translate(" + d3.event.translate + ")scale(" + d3.event.scale + ")");
       });
       svg.call(zoom);
 
-      function showError(msg) {
-        document.getElementById("error-msg").textContent = msg;
-        document.getElementById("error-overlay").style.display = "flex";
-      }
+      var nodes = [], edges = [], nodeSel, linkSel;
 
-      if (location.protocol === "file:") {
-        showError("Cannot fetch ./webvowl/data/kg-graph.json from file:// origin.");
-        return;
-      }
-
-      var nodeSel, linkSel, allNodes = [], allEdges = [], force;
-
-      function applyVisibility() {
-        if (!nodeSel || !linkSel) return;
-        var q = searchQuery.trim().toLowerCase();
-        var neighborIds = {};
-        if (selectedNode) {
-          neighborIds[selectedNode.index] = true;
-          allEdges.forEach(function (e) {
+      function refresh() {
+        if (!nodeSel) return;
+        var q = query.trim().toLowerCase(), near = {};
+        if (selected) {
+          near[selected.index] = true;
+          edges.forEach(function (e) {
             if (e.aggregated && !showEia) return;
-            if (e.source.index === selectedNode.index) neighborIds[e.target.index] = true;
-            if (e.target.index === selectedNode.index) neighborIds[e.source.index] = true;
+            if (e.source.index === selected.index) near[e.target.index] = true;
+            if (e.target.index === selected.index) near[e.source.index] = true;
           });
         }
-
         nodeSel
-          .style("display", function (d) { return activeCategories[d.category] ? null : "none"; })
-          .classed("selected", function (d) { return selectedNode && d.index === selectedNode.index; })
-          .classed("dimmed", function (d) {
-            if (q) {
-              var hay = (d.label + " " + d.iri + " " + (d.types || []).join(" ")).toLowerCase();
-              return hay.indexOf(q) === -1;
-            }
-            if (selectedNode) return !neighborIds[d.index];
-            return false;
+          .style("display", function (d) { return active[d.category] ? null : "none"; })
+          .classed("sel", function (d) { return selected && d.index === selected.index; })
+          .classed("dim", function (d) {
+            if (q) return (d.label + " " + d.iri + " " + d.types.join(" ")).toLowerCase().indexOf(q) === -1;
+            return selected ? !near[d.index] : false;
           });
-
         linkSel
           .style("display", function (e) {
             if (e.aggregated && !showEia) return "none";
-            if (!activeCategories[e.source.category] || !activeCategories[e.target.category]) return "none";
-            return null;
+            return active[e.source.category] && active[e.target.category] ? null : "none";
           })
-          .classed("highlight", function (e) {
-            return selectedNode && (e.source.index === selectedNode.index || e.target.index === selectedNode.index);
-          })
-          .classed("dimmed", function (e) {
-            if (q) {
-              var sMatch = (e.source.label + " " + e.source.iri).toLowerCase().indexOf(q) !== -1;
-              var tMatch = (e.target.label + " " + e.target.iri).toLowerCase().indexOf(q) !== -1;
-              return !(sMatch && tMatch);
-            }
-            if (selectedNode) return e.source.index !== selectedNode.index && e.target.index !== selectedNode.index;
-            return false;
+          .classed("hi", function (e) { return selected && (e.source.index === selected.index || e.target.index === selected.index); })
+          .classed("dim", function (e) {
+            if (q) return (e.source.label + " " + e.source.iri).toLowerCase().indexOf(q) === -1 || (e.target.label + " " + e.target.iri).toLowerCase().indexOf(q) === -1;
+            return selected ? e.source.index !== selected.index && e.target.index !== selected.index : false;
           });
       }
 
-      function renderInspector(d) {
+      function inspect(d) {
         var sb = d3.select("#sidebar").html("");
         sb.append("h2").text(d.label);
         sb.append("div").attr("class", "iri").text(d.iri);
-
-        var types = d.types || [];
-        if (types.length) {
-          sb.append("h3").text("Classes (amber = HermiT inferred)");
-          var inf = {};
-          (d.inferredTypes || []).forEach(function (t) { inf[t] = true; });
-          types.forEach(function (t) {
-            sb.append("span")
-              .attr("class", "badge" + (inf[t] ? " inferred" : ""))
-              .text("sc:" + t);
-          });
+        if (d.types.length) {
+          sb.append("h3").text("Classes (amber = inferred)");
+          var inf = {}; (d.inferredTypes || []).forEach(function (t) { inf[t] = true; });
+          d.types.forEach(function (t) { sb.append("span").attr("class", "badge" + (inf[t] ? " inf" : "")).text("sc:" + t); });
         }
-
-        var propKeys = Object.keys(d.props || {});
-        if (propKeys.length) {
+        var keys = Object.keys(d.props || {});
+        if (keys.length) {
           sb.append("h3").text("Properties");
-          var table = sb.append("table").attr("class", "prop-table");
-          propKeys.forEach(function (k) {
-            var tr = table.append("tr");
-            tr.append("th").text(k);
-            tr.append("td").text(d.props[k]);
-          });
+          var tbl = sb.append("table");
+          keys.forEach(function (k) { var tr = tbl.append("tr"); tr.append("th").text(k); tr.append("td").text(d.props[k]); });
         }
-
-        var rels = allEdges.filter(function (e) {
-          return (!e.aggregated || showEia) && (e.source.index === d.index || e.target.index === d.index);
-        });
+        var rels = edges.filter(function (e) { return (!e.aggregated || showEia) && (e.source.index === d.index || e.target.index === d.index); });
         if (rels.length) {
           sb.append("h3").text("Relations (" + rels.length + ")");
-          var ul = sb.append("ul").attr("class", "neighbor-list");
+          var ul = sb.append("ul");
           rels.slice(0, 40).forEach(function (e) {
-            var outgoing = e.source.index === d.index;
-            var other = outgoing ? e.target : e.source;
+            var out = e.source.index === d.index, other = out ? e.target : e.source;
             var li = ul.append("li");
-            var label = e.aggregated
-              ? (outgoing ? "→ eiaImportsFrom (" + e.shipments + "×, " + Math.round(e.totalBarrels).toLocaleString() + " bbl): " : "← eiaImportsFrom (" + e.shipments + "×): ")
-              : (outgoing ? "→ " + e.predicate + (e.inferred ? " [inf]" : "") + ": " : "← " + e.predicate + (e.inferred ? " [inf]" : "") + ": ");
-            li.append("span").text(label);
-            li.append("button").attr("type", "button").text(other.label).on("click", function () {
-              selectedNode = other;
-              renderInspector(other);
-              applyVisibility();
-            });
+            var txt = e.aggregated
+              ? (out ? "→ " : "← ") + "eiaImportsFrom (" + e.shipments + "×, " + Math.round(e.totalBarrels).toLocaleString() + " bbl): "
+              : (out ? "→ " : "← ") + e.predicate + (e.inferred ? " [inferred]" : "") + ": ";
+            li.append("span").text(txt);
+            li.append("button").attr("type", "button").text(other.label).on("click", function () { selected = other; inspect(other); refresh(); });
           });
         }
       }
 
       d3.json("./webvowl/data/kg-graph.json", function (err, data) {
-        if (err || !data) {
-          showError("Failed to load ./webvowl/data/kg-graph.json (" + (err ? err.statusText || err.status : "empty response") + ").");
-          return;
-        }
-        allNodes = data.nodes || [];
-        allEdges = data.edges || [];
-
+        if (err || !data) { fail("Failed to load ./webvowl/data/kg-graph.json."); return; }
+        nodes = data.nodes || []; edges = data.edges || [];
         var s = data.stats || {};
-        d3.select("#status-bar").html(
-          "Full inferred KG: <strong>" + (s.total_triples || 0).toLocaleString() + "</strong> triples · " +
-          "<strong>" + (s.total_typed_instances || 0).toLocaleString() + "</strong> typed instances · " +
-          "Showing <strong>" + (s.nodes_shown || 0) + "</strong> A-Box nodes, " +
-          "<strong>" + (s.edges_shown || 0) + "</strong> direct edges & " +
-          "<strong>" + (s.eia_flow_edges || 0) + "</strong> aggregated EIA-814 flows (" +
-          (s.eia_shipments_aggregated || 0) + " shipments)"
+        d3.select("#status").text(
+          "Inferred KG: " + (s.total_triples || 0).toLocaleString() + " triples · " +
+          (s.total_typed_instances || 0).toLocaleString() + " typed instances · Showing " +
+          (s.nodes_shown || 0) + " nodes, " + (s.edges_shown || 0) + " links, and " +
+          (s.eia_flow_edges || 0) + " EIA-814 flows (" + (s.eia_shipments_aggregated || 0) + " shipments)"
         );
 
-        force = d3.layout.force()
-          .size([width, height])
-          .nodes(allNodes)
-          .links(allEdges)
-          .charge(function (d) { return d.category === "group" || d.category === "contract" ? -260 : -140; })
-          .linkDistance(function (e) { return e.aggregated ? 115 : (e.predicate === "belongsToCorporateGroup" ? 65 : 80); })
+        var force = d3.layout.force().size([w, h]).nodes(nodes).links(edges)
+          .charge(function (d) { return d.category === "group" || d.category === "contract" ? -250 : -135; })
+          .linkDistance(function (e) { return e.aggregated ? 110 : 75; })
           .gravity(0.08);
 
-        linkSel = linkLayer.selectAll("line")
-          .data(allEdges)
-          .enter().append("line")
-          .attr("class", function (e) {
-            if (e.aggregated) return "link aggregated";
-            if (e.inferred) return "link inferred";
-            return "link";
-          })
-          .style("stroke-width", function (e) {
-            if (e.aggregated) return Math.min(4.5, 1 + Math.log(1 + (e.shipments || 1)) * 0.65) + "px";
-            return "1.2px";
-          });
-
+        linkSel = linkG.selectAll("line").data(edges).enter().append("line")
+          .attr("class", function (e) { return "link" + (e.aggregated ? " aggregated" : e.inferred ? " inferred" : ""); })
+          .style("stroke-width", function (e) { return e.aggregated ? Math.min(4.5, 1 + Math.log(1 + e.shipments) * 0.65) + "px" : "1.2px"; });
         linkSel.append("title").text(function (e) {
-          if (e.aggregated) {
-            return "eiaImportsFrom: " + e.shipments + " shipments, " + Math.round(e.totalBarrels).toLocaleString() + " bbl (sour: " + e.sour + ", sweet: " + e.sweet + ")";
-          }
-          return e.predicate + (e.inferred ? " (inferred)" : "");
+          return e.aggregated
+            ? "eiaImportsFrom: " + e.shipments + " shipments, " + Math.round(e.totalBarrels).toLocaleString() + " bbl (sour: " + e.sour + ", sweet: " + e.sweet + ")"
+            : e.predicate + (e.inferred ? " (inferred)" : "");
         });
 
-        nodeSel = nodeLayer.selectAll("g.node")
-          .data(allNodes)
-          .enter().append("g")
-          .attr("class", "node")
+        nodeSel = nodeG.selectAll("g").data(nodes).enter().append("g").attr("class", "node")
           .call(force.drag())
           .on("click", function (d) {
             d3.event.stopPropagation();
-            selectedNode = (selectedNode && selectedNode.index === d.index) ? null : d;
-            if (selectedNode) {
-              renderInspector(selectedNode);
-            }
-            applyVisibility();
+            selected = selected && selected.index === d.index ? null : d;
+            if (selected) inspect(selected);
+            refresh();
           });
+        nodeSel.append("circle").attr("r", function (d) { return (catByKey[d.category] || { r: 7 }).r; }).style("fill", function (d) { return (catByKey[d.category] || { color: "#555" }).color; });
+        nodeSel.append("text").attr("dx", function (d) { return (catByKey[d.category] || { r: 7 }).r + 3; }).attr("dy", 3.5).text(function (d) { return d.label.length > 26 ? d.label.slice(0, 24) + "…" : d.label; });
 
-        nodeSel.append("circle")
-          .attr("r", function (d) { return (CAT_MAP[d.category] || { radius: 7 }).radius; })
-          .style("fill", function (d) { return (CAT_MAP[d.category] || { color: "#555" }).color; });
-
-        nodeSel.append("text")
-          .attr("dx", function (d) { return ((CAT_MAP[d.category] || { radius: 7 }).radius) + 3; })
-          .attr("dy", 3.5)
-          .text(function (d) {
-            return d.label.length > 26 ? d.label.slice(0, 24) + "…" : d.label;
-          });
-
-        svg.on("click", function () {
-          selectedNode = null;
-          applyVisibility();
-        });
-
+        svg.on("click", function () { selected = null; refresh(); });
         force.on("tick", function () {
-          linkSel
-            .attr("x1", function (e) { return e.source.x; })
-            .attr("y1", function (e) { return e.source.y; })
-            .attr("x2", function (e) { return e.target.x; })
-            .attr("y2", function (e) { return e.target.y; });
+          linkSel.attr("x1", function (e) { return e.source.x; }).attr("y1", function (e) { return e.source.y; })
+                 .attr("x2", function (e) { return e.target.x; }).attr("y2", function (e) { return e.target.y; });
           nodeSel.attr("transform", function (d) { return "translate(" + d.x + "," + d.y + ")"; });
-        });
+        }).start();
 
-        force.start();
-        applyVisibility();
-
-        d3.select("#toggle-eia").on("change", function () {
-          showEia = this.checked;
-          applyVisibility();
-        });
-
-        d3.select("#search").on("input", function () {
-          searchQuery = this.value;
-          applyVisibility();
-        });
-
-        d3.select("#reset-zoom").on("click", function () {
-          zoom.translate([0, 0]).scale(1);
-          root.transition().duration(250).attr("transform", "translate(0,0)scale(1)");
-        });
+        d3.select("#toggle-eia").on("change", function () { showEia = this.checked; refresh(); });
+        d3.select("#search").on("input", function () { query = this.value; refresh(); });
+        d3.select("#reset").on("click", function () { zoom.translate([0, 0]).scale(1); root.transition().duration(200).attr("transform", "translate(0,0)scale(1)"); });
       });
     })();
   </script>

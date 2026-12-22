@@ -381,62 +381,60 @@ def _render_module_row(module: Module) -> str:
     )
 
 
+def _viz_panel(key: str, desc: str, view_href: str, json_href: str, title: str, active: bool) -> str:
+    """Render one visualization panel; inactive panels lazy-load via data-src."""
+    src_attr = f'src="{view_href}" loading="lazy"' if active else f'data-src="{view_href}"'
+    hidden_attr = "" if active else " hidden"
+    return (
+        f'      <div class="viz-panel" data-viz-panel="{key}"{hidden_attr}>\n'
+        '        <div class="viz-meta">\n'
+        f"          <p>{desc}</p>\n"
+        f'          <span class="viz-links"><a href="{view_href}">Fullscreen</a> / '
+        f'<a href="{json_href}">JSON</a></span>\n'
+        "        </div>\n"
+        f'        <iframe class="viz-frame" title="{title}" {src_attr}></iframe>\n'
+        "      </div>"
+    )
+
+
 def _render_visualization_section(has_webvowl: bool, has_kg: bool) -> str:
-    """Render the interactive WebVOWL + optional KG explorer tabs."""
+    """Render the interactive WebVOWL view and optional Knowledge Graph tab."""
     if not has_webvowl:
         return ""
-    tabs = [
-        '<button type="button" class="viz-tab active" role="tab" aria-selected="true" '
-        'data-viz-target="tbox">T-Box final (WebVOWL)</button>'
-    ]
-    panels = [
-        '      <div class="viz-panel" data-viz-panel="tbox">\n'
-        '        <div class="viz-meta">\n'
-        '          <p>Merged T-Box schema rendered with WebVOWL 1.1.7 (OWL2VOWL).</p>\n'
-        '          <span class="viz-links"><a href="./webvowl/index.html">Fullscreen</a> / '
-        '<a href="./webvowl/data/ontology.json">JSON</a></span>\n'
-        '        </div>\n'
-        '        <iframe class="viz-frame" title="WebVOWL T-Box" src="./webvowl/index.html" loading="lazy"></iframe>\n'
-        '      </div>'
-    ]
-    if has_kg:
-        tabs.append(
-            '<button type="button" class="viz-tab" role="tab" aria-selected="false" '
-            'data-viz-target="tbox-kg">T-Box + KG inferido (WebVOWL)</button>'
+    ontology_panel = _viz_panel(
+        key="tbox",
+        desc="Merged T-Box schema rendered with WebVOWL.",
+        view_href="./webvowl/index.html",
+        json_href="./webvowl/data/ontology.json",
+        title="WebVOWL Ontology Schema",
+        active=True,
+    )
+    if not has_kg:
+        return (
+            '\n    <section aria-labelledby="visualization">\n'
+            '      <h2 id="visualization">Interactive Visualization</h2>\n'
+            f"{ontology_panel}\n"
+            "    </section>\n"
         )
-        tabs.append(
-            '<button type="button" class="viz-tab" role="tab" aria-selected="false" '
-            'data-viz-target="abox">Grafo generado A-Box (D3)</button>'
-        )
-        panels.append(
-            '      <div class="viz-panel" data-viz-panel="tbox-kg" hidden>\n'
-            '        <div class="viz-meta">\n'
-            '          <p>VOWL 2 displays A-Box individuals as class instance counts and sidebar lists.</p>\n'
-            '          <span class="viz-links"><a href="./webvowl/kg.html">Fullscreen</a> / '
-            '<a href="./webvowl/data/kg-populated.json">JSON</a></span>\n'
-            '        </div>\n'
-            '        <iframe class="viz-frame" title="WebVOWL T-Box + KG" data-src="./webvowl/kg.html"></iframe>\n'
-            '      </div>'
-        )
-        panels.append(
-            '      <div class="viz-panel" data-viz-panel="abox" hidden>\n'
-            '        <div class="viz-meta">\n'
-            '          <p>Relational A-Box view (contracts, GLEIF entities/groups, chokepoints) plus aggregated EIA-814 maritime flows.</p>\n'
-            '          <span class="viz-links"><a href="./kg-explorer.html">Fullscreen</a> / '
-            '<a href="./webvowl/data/kg-graph.json">JSON</a></span>\n'
-            '        </div>\n'
-            '        <iframe class="viz-frame" title="A-Box KG Explorer" data-src="./kg-explorer.html"></iframe>\n'
-            '      </div>'
-        )
-    tabs_html = "\n        ".join(tabs)
-    panels_html = "\n".join(panels)
+    kg_panel = _viz_panel(
+        key="abox",
+        desc="Inferred A-Box graph (contracts, GLEIF groups, chokepoints) and aggregated EIA-814 maritime flows.",
+        view_href="./kg-explorer.html",
+        json_href="./webvowl/data/kg-graph.json",
+        title="Knowledge Graph Explorer",
+        active=False,
+    )
     return (
         '\n    <section aria-labelledby="visualization">\n'
         '      <h2 id="visualization">Interactive Visualization</h2>\n'
         '      <div class="viz-tabs" role="tablist">\n'
-        f"        {tabs_html}\n"
+        '        <button type="button" class="viz-tab active" role="tab" aria-selected="true" '
+        'data-viz-target="tbox">Ontology (WebVOWL)</button>\n'
+        '        <button type="button" class="viz-tab" role="tab" aria-selected="false" '
+        'data-viz-target="abox">Knowledge Graph</button>\n'
         "      </div>\n"
-        f"{panels_html}\n"
+        f"{ontology_panel}\n"
+        f"{kg_panel}\n"
         "    </section>\n"
     )
 
@@ -533,15 +531,14 @@ def _write_site(
     if not has_webvowl and widoco_jar is not None and widoco_jar.is_file():
         webvowl_dir = target_dir / "webvowl"
         vowl.extract_webvowl_assets(widoco_jar, webvowl_dir)
-        tbox_data = vowl.export_tbox_vowl(
+        vowl.export_tbox_vowl(
             merged_ttl=target_dir / f"{ROOT_MODULE}.ttl",
             output_json=webvowl_dir / "data" / "ontology.json",
             jar_path=widoco_jar,
         )
         has_webvowl = True
         if kg_graph is not None:
-            vowl.export_kg_populated_vowl(tbox_data, kg_graph, webvowl_dir / "data" / "kg-populated.json")
-            vowl.export_kg_abox_graph(kg_graph, webvowl_dir / "data" / "kg-graph.json")
+            vowl.export_kg_graph(kg_graph, webvowl_dir / "data" / "kg-graph.json")
             shutil.copy2(TEMPLATE_DIR / "kg-explorer.html", target_dir / "kg-explorer.html")
             has_kg = True
 

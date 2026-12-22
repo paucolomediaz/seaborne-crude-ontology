@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # MIT License — Copyright (c) 2026 Pau Colomé
 
-# Descarga widoco.jar en tools/ únicamente como paquete local que incluye
-# OWL2VOWL (it.gov.innovazione.owl2vowl.Owl2Vowl) y los estáticos de
-# webvowl_1.1.7_patched/, sin ejecutar el generador HTML ni .htaccess de WIDOCO.
+# Downloads widoco.jar into tools/ solely for OWL2VOWL
+# (it.gov.innovazione.owl2vowl.Owl2Vowl) and the static webvowl_1.1.7_patched/
+# assets bundled inside it. WIDOCO's HTML/LODE/.htaccess generator is not used.
 
 set -euo pipefail
 
@@ -14,6 +14,11 @@ WIDOCO_URL="https://github.com/dgarijo/Widoco/releases/download/v${WIDOCO_VERSIO
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TOOLS_DIR="${REPO_ROOT}/tools"
 JAR_PATH="${TOOLS_DIR}/widoco.jar"
+
+if [ -s "${JAR_PATH}" ]; then
+  echo "WIDOCO JAR already installed at ${JAR_PATH}"
+  exit 0
+fi
 
 mkdir -p "${TOOLS_DIR}"
 
