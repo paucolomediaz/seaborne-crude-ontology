@@ -429,9 +429,9 @@ def _render_visualization_section(has_webvowl: bool, has_kg: bool) -> str:
         '      <h2 id="visualization">Interactive Visualization</h2>\n'
         '      <div class="viz-tabs" role="tablist">\n'
         '        <button type="button" class="viz-tab active" role="tab" aria-selected="true" '
-        'data-viz-target="tbox">Ontology (WebVOWL)</button>\n'
+        'data-viz-target="tbox">T-Box (WebVOWL)</button>\n'
         '        <button type="button" class="viz-tab" role="tab" aria-selected="false" '
-        'data-viz-target="abox">Knowledge Graph</button>\n'
+        'data-viz-target="abox">A-Box (Materialized KG)</button>\n'
         "      </div>\n"
         f"{ontology_panel}\n"
         f"{kg_panel}\n"
