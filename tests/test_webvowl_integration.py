@@ -64,7 +64,7 @@ def test_tbox_only_site_has_single_panel(tmp_path: Path) -> None:
     build_pages.build_pages(out, widoco_jar=WIDOCO_JAR, kg_path=tmp_path / "missing-kg.ttl")
 
     index_html = (out / "index.html").read_text(encoding="utf-8")
-    assert "Ontology (WebVOWL)" not in index_html
+    assert "T-Box (WebVOWL)" not in index_html
     assert 'class="viz-tabs"' not in index_html
     assert "./webvowl/index.html" in index_html
     assert not (out / "kg-explorer.html").exists()
@@ -89,8 +89,8 @@ def test_webvowl_and_kg_site_end_to_end_http(tmp_path: Path) -> None:
 
     for target in (out, out / version):
         index_text = (target / "index.html").read_text(encoding="utf-8")
-        assert "Ontology (WebVOWL)" in index_text
-        assert "Knowledge Graph" in index_text
+        assert "T-Box (WebVOWL)" in index_text
+        assert "A-Box (Materialized KG)" in index_text
         assert not (target / "webvowl" / "kg.html").exists()
         assert not (target / "webvowl" / "data" / "kg-populated.json").exists()
 
